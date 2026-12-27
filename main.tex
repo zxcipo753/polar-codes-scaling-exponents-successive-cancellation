@@ -1,0 +1,1689 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1.12in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[colorlinks=true,allcolors=black,bookmarksnumbered=true]{hyperref}
+\AtBeginDocument{%
+  \definecolor{inklink}{rgb}{0.07,0.15,0.24}%
+  \hypersetup{citecolor=inklink,urlcolor=inklink,linkcolor=inklink}}
+\hypersetup{
+  pdftitle={Scaling Exponents of Binary Polar Codes under Successive Cancellation},
+  pdfauthor={Qian Peng and Peiwei Wu},
+  pdfsubject={Finite-length scaling for the Arikan transform and large binary kernels},
+  pdfkeywords={polar codes, scaling exponent, channel polarization, successive cancellation}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Pe}{P_{\mathrm e}}
+\newcommand{\Pb}{P_{\mathrm{block}}}
+\newcommand{\bms}{\mathcal W}
+\newcommand{\Ar}{Ar{\i}kan}
+\newcommand{\mumin}{\mu_0}
+\newcommand{\musu}{\mu^{\Sigma}_e}
+\newcommand{\id}[1]{\texttt{#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\DeclareMathOperator{\Bin}{Bin}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\atanh}{atanh}
+\setlength{\emergencystretch}{1.3em}
+\allowdisplaybreaks[1]
+\clubpenalty=10000
+\widowpenalty=10000
+\raggedbottom
+
+\title{Scaling Exponents of Binary Polar Codes\\under Successive Cancellation}
+\author{Qian Peng\thanks{Corresponding author: \texttt{qianpeng@student.unimelb.edu.au}}
+  \and Peiwei Wu}
+\date{December 28, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We study how fast the rate of a polar code approaches capacity when the
+same ordered binary kernel is used at every node. For ordinary successive
+cancellation, let $\mumin$ be the limit of the fixed-block-error scaling
+exponents as the error target decreases to zero. For the \Ar{} transform
+on every nontrivial binary-input memoryless symmetric channel we prove
+$3.62674<\mumin<4.24$. On the binary erasure channel we obtain
+$3.62674<\mumin<3.62675$. The bounds use integer certificates for an
+entropy comparison and for a potential depending on two posterior moments.
+For kernels of order $\ell$, the optimal worst-channel exponent is
+$2+4\ln G/\ln\ell+o(1/\ln\ell)$, where
+$G=\int_{\R}\sqrt{\Phi(t)(1-\Phi(t))}\,dt$ and $\Phi$ is the standard
+normal distribution function. The converse follows from a binomial
+majorization of the child entropies. For achievability, a single flag of
+binary subspaces works for all channels. Conditioning on the integer part
+of the posterior information content controls the child variances and
+recovers the same constant.
+\end{abstract}
+
+\section{Introduction}
+
+At a fixed block error probability, how much rate does successive
+cancellation (SC) give up at blocklength $N$? Two aspects of this question
+are especially sensitive to the kernel. For \Ar's original transform
+\cite{Arikan}, the erasure recursion predicts a scaling exponent near
+$3.627$, but the recursion ceases to be exact on other symmetric channels.
+For large binary kernels, the exponent can approach two. In that regime
+one must resolve the width and shape of a single polarization step to
+measure the cost of repeating a finite kernel.
+
+We address both questions under the same operational definition. Two
+channels of equal Bhattacharyya parameter can have quite different parity
+channels. A second posterior moment restricts this variation enough to
+give a uniform upper bound for the binary transform. A related distinction
+arises for large kernels. Channels of equal entropy can have different
+variances of posterior information content. We show how these variances
+determine the width of the transition from unreliable to reliable bits,
+and why the synthesized channels themselves have a simpler variance
+profile.
+
+\subsection{Model and exponent}
+
+Let $\bms$ be the class of binary-input memoryless output-symmetric (BMS)
+channels $W$ with $0<I(W)<1$, where $I(W)$ is the mutual information
+under uniform input, hence the capacity. We allow arbitrary output
+alphabets. For an ordered matrix $A\in\GL_\ell(\F)$, $\ell\ge2$, take a
+column $X$ of $\ell$ independent fair bits, send them through independent
+copies of $W$, and write $Y$ for the outputs. The ordered bits are $U=AX$.
+The $i$th channel $W_i$ has input $U_i$ and output $(U_{<i},Y)$.
+Equivalently the encoder is $A^{-1}$ on columns and $A^{-T}$ on rows.
+We iterate this transform with the same order at every node. At depth $n$
+there are $N=\ell^n$ synthesized channels.
+
+An information set $\mathcal I$ may depend on $W$ and $n$. Messages are
+uniform and frozen values are prescribed. SC inserts the frozen values in
+order and decides each information bit using the previous decisions,
+averaging uniformly over all later bits, with independent fair ties. Write
+$R_n(e)$ for the largest rate $|\mathcal I|/N$ with $\Pb\le e$, where
+$0<e<1$. Define
+\begin{equation}\label{eq:def}
+ \begin{aligned}
+ \mu_e(A,W)&=\inf\bigl\{u>0:\ I(W)-R_n(e)\le C N^{-1/u}
+                  \text{ for all sufficiently large }n\bigr\},\\
+ \mumin(A,W)&=\lim_{e\downarrow0}\mu_e(A,W).
+ \end{aligned}
+\end{equation}
+Here $C$ may depend on $u,A,W,e$ and an empty infimum is infinite.
+The limit exists by monotonicity. This definition allows subpolynomial
+factors in a rate estimate and requires no exact power law.
+
+Write $\Pe(V)$ for the uniform-input probability of error of the optimal
+bit decision on $V$. Let $\musu$ denote the exponent obtained by replacing
+the block constraint in \eqref{eq:def} with
+$\sum_{i\in\mathcal I}\Pe(W^{(n)}_i)\le e$, where $W^{(n)}_i$ denotes
+the $i$th leaf channel with the true prefix revealed. Throughout, entropies
+and information content are in bits, $\log$ has base two, and $\ln$ is the
+natural logarithm.
+
+\subsection{Results}
+
+For $0<\lambda<1$ set $d_\ell(\lambda)=-\ln\ell/\ln\lambda$.
+Thus $\lambda^n=N^{-1/d_\ell(\lambda)}$. All terminating decimals in
+the bounds below denote exact rationals.
+
+\begin{theorem}[The binary transform]\label{thm:binary}
+Let $U_1=X_1+X_2$ and $U_2=X_2$ over $\F$. For every $W\in\bms$,
+\[
+ 3.62674<d_2(0.82603241)\le\mumin(A,W)
+          \le d_2(0.84918)<4.24 .
+\]
+For every nontrivial binary erasure channel (BEC),
+\[
+ d_2(0.82603241)\le\mumin(A,W)\le d_2(0.82603280)<3.62675 .
+\]
+The upper bounds hold for $\mu_e$ at every fixed $e\in(0,1)$ and the
+lower bound holds for all sufficiently small fixed $e>0$, uniformly in
+$W$. All bounds hold for $\musu$ at every fixed $e\in(0,1)$.
+\end{theorem}
+
+Define the Gaussian constant
+\begin{equation}\label{eq:G}
+ G=\int_{\R}\sqrt{\Phi(t)(1-\Phi(t))}\,dt .
+\end{equation}
+The Gaussian tail bound gives finiteness. For independent standard
+normals $Z_1,Z_2$, integration between the two samples gives
+$\int_{\R}\Phi(t)(1-\Phi(t))\,dt=\E|Z_1-Z_2|/2=1/\sqrt\pi$.
+Since $\sqrt{x(1-x)}\ge 2x(1-x)$, we have $G\ge 2/\sqrt\pi>1$.
+
+\begin{theorem}[Large fixed kernels]\label{thm:large}
+For every sufficiently small $\eps>0$ and every sufficiently large
+integer $\ell$, put
+\[
+ a_\ell^\pm=\frac{\ln\ell}{\tfrac12\ln\ell-\ln(G\pm\eps)} .
+\]
+Every $A\in\GL_\ell(\F)$ satisfies $\mumin(A,W)\ge a_\ell^-$ for every
+$W\in\bms$. There exists $A_\ell\in\GL_\ell(\F)$ such that
+$\mumin(A_\ell,W)\le a_\ell^+$ for every $W\in\bms$.
+
+The lower bound holds for $\mu_e$ whenever $0<e<e_0(\ell,\eps)$ and the
+upper bound holds for every fixed $0<e<1$. Both hold for $\musu$ at each
+such fixed target. In particular,
+\begin{equation}\label{eq:minimax}
+ \inf_{A\in\GL_\ell(\F)}\sup_{W\in\bms}\mumin(A,W)
+   =2+\frac{4\ln G}{\ln\ell}+o\!\left(\frac1{\ln\ell}\right).
+\end{equation}
+The same expansion holds for the infimum at each fixed $W\in\bms$ and
+in both formulations with $\musu$ in place of $\mumin$.
+\end{theorem}
+
+Depth tends to infinity for each fixed kernel before $\ell$ increases.
+The kernel in Theorem~\ref{thm:large} is common to all channels, while the
+information sets are chosen for the channel in use. The restriction to
+interior channels is necessary for a positive lower bound on the rate gap.
+
+\subsection{Relation to earlier bounds}
+
+Guruswami and Xia \cite{GX} established polynomial dependence on the
+reciprocal gap to capacity with vanishing error. Hassani, Alishahi and
+Urbanke \cite{HAU} obtained a lower exponent of $3.579$ for a constraint
+on the sum of the bit error probabilities and discussed the erasure
+prediction near $3.627$. A lower bound for that sum criterion alone does
+not imply a converse for SC block error. We obtain the latter by
+controlling how much of a potential can lie on the selected channels
+when each individual error is small. For the binary transform, the
+online manuscript~\cite{Stationary} relates the fixed-error gap to the
+decay of the mean of $I(1-I)$ and gives a variational characterization
+of the worst-channel logarithmic rate. Here we use direct inequalities
+for several potentials and allow arbitrary ordered kernels.
+
+Mondelli, Hassani and Urbanke \cite{MHU} gave upper bounds of $4.714$
+on BMS channels and $3.639$ on the BEC. Wang, Lin, Vardy and Gabrys
+\cite{WLVG} used additional information from the preceding polarization
+step to obtain $4.63$. We quantify a limitation of a potential depending
+only on the current Bhattacharyya parameter $Z$ when contraction is
+required separately at every channel. We then use the first two moments
+of the posterior overlap at the current channel. The two child moment
+pairs need only lie in certified regions. This permits a discontinuous
+potential with integer heights.
+
+Fazeli, Hassani, Mondelli and Vardy \cite{FHMV} proved that large fixed
+binary kernels approach exponent two on the BEC. Guruswami, Riazanov and
+Ye \cite{GRY} for BMS channels and Wang and Duursma \cite{WD} for discrete
+memoryless channels obtained near-optimal scaling with kernels that may
+vary along the tree. Wang and Guruswami \cite{WG} quantified the number
+of matrices sufficient for a prescribed scaling exponent. A recent
+preprint of Mergen \cite{Mergen} gives a single-kernel result approaching
+two on the binary symmetric channel and states a uniform one-step entropy
+contraction for finite-output BMS channels.
+
+The quantitative question in \eqref{eq:minimax} is the first correction
+to two. A contraction of order $\ell^{-1/2+o(1)}$ leaves this correction
+undetermined. We need the constant multiplying $\ell^{-1/2}$ in both
+directions. The converse compares sorted entropies to binomial tail
+probabilities. For the upper bound we control the original order of the
+entropies by tail probabilities of posterior information content.
+Conditioning on its integer part also shows that most children in the
+transition region have nearly the variance of erasure channels of the
+same entropy. This last fact makes the two constants agree.
+
+Sections~\ref{sec:transfer} and~\ref{sec:maj} give the common transfer and
+comparison arguments. Sections~\ref{sec:one}--\ref{sec:cells} prove
+Theorem~\ref{thm:binary}, including the reduction to finite integer
+inequalities checked by \id{verify.py}. The proof of
+Theorem~\ref{thm:large} in Sections~\ref{sec:converse}--\ref{sec:central}
+is entirely analytic.
+
+\section{From one-step estimates to rate gaps}\label{sec:transfer}
+
+\subsection{Posterior coordinates and error accounting}
+
+For one fair input bit let $p$ be the smaller of the two posterior
+probabilities. Write $d=1-2p$, $z=2\sqrt{p(1-p)}$, and let $h$ be the
+binary entropy function with $0\log 0=0$. We use
+\[
+ H=H(W)=\E h(p)=1-I(W),\qquad Z=Z(W)=\E z,\qquad \Pe(W)=\E p.
+\]
+The posterior is defined using densities with respect to the sum of the
+two output laws. Thus $Z$ is their Bhattacharyya coefficient, the integral
+of the geometric mean of the densities. Symmetry and concavity make the
+uniform input optimal. Given the output, a bit is a known bit plus
+Bernoulli noise of parameter $p$. Independent uses have independent
+posteriors conditional on their outputs.
+
+We will use
+\begin{equation}\label{eq:standard}
+ \begin{gathered}
+ Z^2\le \E z^2\le H\le Z,\qquad H\le h(\Pe(W)),\\
+ \Pe(W)\le Z/2,\qquad \E d^2\le 2(\ln 2) I(W).
+ \end{gathered}
+\end{equation}
+Indeed, integrating the series of $\atanh d$ gives
+\[
+ 1-h((1-d)/2)=\frac1{\ln 2}
+        \sum_{k\ge1}\frac{d^{2k}}{2k(2k-1)}.
+\]
+The first term bounds the sum below and the coefficients sum to one,
+so the right side is at most $d^2$. To see $h(p)\le z$, compare absolute
+derivatives in $d$. Their ratio at $d=\tanh s$ is
+$s/((\ln 2)\sinh s)$, decreasing through one. The functions agree at both
+ends. Jensen's inequality and $2p\le z$ give the remaining assertions.
+
+Let $TF(W)=\ell^{-1}\sum_i F(W_i)$. The chain rule and invertibility
+give $TH=H$ and $TI=I$. Denote by $W_n^\star$ a uniformly chosen
+depth-$n$ channel and abbreviate $F_n=F(W_n^\star)$. Each step combines
+independent copies of its parent, so $\E F_n=T^nF(W)$. To see the
+recursion in the tensor encoder, group the uses into independent blocks
+of length $\ell$. In lexicographic order the earlier groups reveal,
+by inversion, all earlier local bits in each block. The remaining groups
+are averaged uniformly, and the current group therefore sees independent
+copies of its local bit channel. Iteration gives the asserted tree, up
+to a permutation of the output coordinates.
+
+Translating any transmitted word by a binary vector translates the
+prefix and permutes the later words in the likelihood sums. The channel
+involutions on the affected outputs preserve these comparisons, including
+the law of fair ties. This proves symmetry of the bit channels and shows
+that each genie error probability is the same conditional on any full
+transmitted word. In particular, prescribed future frozen bits do not
+alter it. Couple the actual and genie decisions using the same tie for
+each bit. On a correct prefix the decisions agree. The first actual
+error must be a genie error, and a genie error entails block failure at
+that bit or earlier. Hence
+\begin{equation}\label{eq:genie}
+ \max_{i\in\mathcal I}\Pe(W_i^{(n)})\le\Pb
+       \le\sum_{i\in\mathcal I}\Pe(W_i^{(n)}).
+\end{equation}
+Writing $H_i^{(n)}$ and $I_i^{(n)}$ for leaf quantities, we also have
+\begin{equation}\label{eq:account}
+ I(W)-\frac{|\mathcal I|}{N}
+ =\frac1N\sum_{i\notin\mathcal I} I_i^{(n)}
+       -\frac1N\sum_{i\in\mathcal I} H_i^{(n)} .
+\end{equation}
+This identity uses conservation of entropy. In general $Z$ is not
+conserved.
+
+\subsection{Partial distances}
+
+Let $C_0=\F^\ell$, $C_i=\ker A_{1:i}$, where $A_{1:i}$ consists of the
+first $i$ rows, and set
+\[
+ D_i=\min_{v\in C_{i-1}\setminus C_i}|v|,\qquad
+ D=\#\{i:D_i=1\},
+\]
+where $|v|$ is Hamming weight. The partial-distance bounds
+\cite{KSU} in this convention are
+\begin{equation}\label{eq:distance}
+ Z^{D_i}\le Z_i\le\sum_{v\in C_{i-1}\setminus C_i}Z^{|v|}
+           \le 2^\ell Z^{D_i},\qquad Z_i=Z(W_i).
+\end{equation}
+For a fixed prefix the two bit laws are equal-weight mixtures over two
+cosets of $C_i$. Pair their words by a fixed difference in
+$C_{i-1}\setminus C_i$. Cauchy--Schwarz bounds the overlap below by the
+mean of the paired overlaps. For an upper bound replace the square root
+of the product of the two sums by the sum of all cross square roots.
+Each difference occurs $|C_i|$ times, canceling the normalization.
+Independence gives overlap $Z^{|v|}$ for difference $v$.
+
+Every unit vector occurs in exactly one such difference set, at the
+first nonzero entry of its column of $A$. Thus $D\ge1$. If $D=\ell$,
+a column permutation makes $A$ lower triangular with diagonal ones.
+Each genie decision then uses a separate output and a known shift. The
+tensor transform remains triangular after the corresponding permutation.
+With $k$ selected bits the block success probability is
+$(1-\Pe(W))^k$ by independence on the genie path. Since $\Pe(W)>0$ on
+$\bms$, $k$ stays bounded for each fixed target below one.
+
+Suppose $D<\ell$. Two facts about this case will be useful.
+First, some difference set contains at least two unit vectors. Reveal all
+other input coordinates to the decoder of that bit. The prefix is
+unaffected by the two remaining coordinates and the bit is their parity
+up to a known shift. For posterior overlaps $u,w$ the parity overlap is
+\[
+ c(u,w)=\sqrt{u^2+w^2-u^2w^2},
+\]
+since the signed biases multiply. This function is convex in each
+argument. Revealing information decreases the overlap by Cauchy--Schwarz.
+Jensen's inequality therefore gives, for this distance-one child,
+\begin{equation}\label{eq:parity}
+ Z_i\ge Z\sqrt{2-Z^2}.
+\end{equation}
+
+Second, a child has overlap $Z^r$ for some $r\ge2$. Work with the row
+encoder $A^{-T}$. If its last row has weight one, add it to the earlier
+rows that meet its coordinate. This replaces the last bit by itself plus
+a known prefix function, preserving all ordered difference sets and bit
+channels up to relabeling. The last coordinate now separates off as one
+unchanged channel. Continue in the remaining square matrix. Stripping
+every row would give $D=\ell$. The last surviving row of weight $r\ge2$
+is a repetition channel when its prefix is known. Following this same
+child repeatedly reaches arbitrarily small positive $Z$ from every
+interior channel.
+
+\subsection{Two transfer estimates}
+
+The next lemmas apply on any class closed under the transform, with the
+hypotheses required uniformly on that class. A compact interior interval
+means a closed subinterval of $0<Z<1$.
+
+\begin{lemma}[Upper transfer]\label{lem:upper}
+Suppose $D/\ell<\lambda<1$ and a bounded nonnegative function $F$
+satisfies $TF\le\lambda F$. Assume $F$ is bounded below by a positive
+constant on each compact interior interval and $I\le CF$ near $Z=1$.
+For some $s>0$ the rate gap at any fixed target under either criterion
+is at most $C_W(1+n)^s\lambda^n$ eventually. In particular both
+exponents are at most $d_\ell(\lambda)$.
+\end{lemma}
+
+\begin{proof}
+Put $y=-\ln Z$. By \eqref{eq:distance},
+\begin{equation}\label{eq:y}
+ D_i y-\ell\ln 2\le y_i\le D_i y .
+\end{equation}
+Choose $s>0$ and $\rho$ so that
+$[D+(\ell-D)2^{-s}]/\ell<\rho<\lambda$.
+For a large cutoff $Y_0$ let $g=y^{-s}$ on $Y_0\le y<\infty$ and zero
+elsewhere. On this range $Tg/g$ is bounded above by the average of
+$(D_i-\ell\ln 2/y)^{-s}$, at most $\rho$ for large enough $Y_0$.
+For $y<Y_0/\ell$ no child enters the support. On the intervening compact
+interval use positivity of $F$ to get $Tg\le\rho g+CF$ everywhere.
+Iteration and $\E F_n\le\lambda^nF(W)$ give $\E g_n=O_W(\lambda^n)$.
+
+Select all leaves with $Z_i^{(n)}\le N^{-2}$. Their total bit error is
+at most $1/(2N)$. On the others $y<2\ln N$, so
+$I\le C(F+(1+\ln N)^s g)$ by splitting at $Y_0$.
+Now apply \eqref{eq:account}. The polynomial prefactor is absorbed by
+every $N^{-1/u}$ with $u>d_\ell(\lambda)$.
+\end{proof}
+
+\begin{lemma}[Lower transfer]\label{lem:lower}
+Let $0<\lambda<1$. Suppose $f$ is bounded and nonnegative,
+$f\le CI$, $Tf\ge\lambda f$, and $\E f_{n_0}>0$ at some finite depth.
+\begin{enumerate}
+\item If $f\le C H$ and $\ell\lambda>1$, the gap for the sum criterion
+is at least $c_W\lambda^n$ eventually at every fixed target.
+\item Suppose $D/\ell<\lambda$, $f+H=O(Z^b)$ as $Z\downarrow0$ for
+some $b>0$, and $f$ has a positive lower bound on every compact interval
+of sufficiently large finite $y=-\ln Z$. Then the SC block-error gap is
+at least $c_W\lambda^n$ eventually at every sufficiently small fixed
+target. The threshold can be chosen independently of the starting
+channel when the hypotheses are uniform.
+\end{enumerate}
+In each case the corresponding exponent is at least $d_\ell(\lambda)$.
+\end{lemma}
+
+\begin{proof}
+Take $C\ge1$ and write $A_n=\E f_n$. The hypotheses give
+$A_n\ge c_W'\lambda^n$ for $n\ge n_0$. Under the sum criterion, pad the
+selected bit errors by zeros to length $N$. Concavity of $h$ and its
+monotonicity up to $1/2$ give
+$\sum_{i\in\mathcal I}H_i^{(n)}\le Nh(e/N)=O_e(1+\ln N)$.
+By \eqref{eq:account} the gap is at least
+$A_n/C-O_e((1+\ln N)/N)$, proving the first assertion.
+
+For block error we only know that each selected bit has error at most
+$e$. To control their total contribution, take $0<a<b$ with
+$(D/\ell)2^{\ell a}<\lambda$. Put $g=Z^a\ind_{\{y\ge Y_0\}}$.
+For $y\ge Y_0$, \eqref{eq:y} gives
+\[
+ Tg\le \frac{2^{\ell a}}{\ell}
+        \bigl(D+(\ell-D)\exp(-aY_0)\bigr)g .
+\]
+Choose $Y_0$ so large that this coefficient is below $\rho<\lambda$
+and $f$ is bounded away from zero on $[Y_0/\ell,Y_0]$ in the $y$
+coordinate. No jump to the support is possible from below $Y_0/\ell$.
+Consequently $Tg\le\rho g+C_1 f$, and
+\[
+ \E g_n\le \rho^n g(W)
+      +C_1\sum_{k=0}^{n-1}\rho^{n-1-k}A_k
+ \le \rho^n g(W)+\frac{C_1}{\lambda-\rho}A_n.
+\]
+Here $A_k\le\lambda^{k-n}A_n$. Absorbing the first term gives
+$\E g_n\le C_2 A_n$ with uniform $C_2$, though the starting depth may
+depend on $W$.
+
+For $e<1/2$, \eqref{eq:standard} and \eqref{eq:genie} give
+$Z_i^{(n)}\le\sqrt{h(e)}$ on all selected leaves. Once $e$ is small
+enough, on those leaves $f+H\le C_3 h(e)^{(b-a)/2}g$, also at $Z=0$.
+Thus their total cost, divided by $N$, is at most $A_n/(2C)$ for a
+sufficiently small fixed $e$. Applying \eqref{eq:account} yields
+\begin{equation}\label{eq:lowergap}
+ I(W)-R_n(e)\ge A_n/(2C)\ge c_W\lambda^n .
+\end{equation}
+This precludes every $u<d_\ell(\lambda)$ in \eqref{eq:def}.
+\end{proof}
+
+\subsection{Kernels with many distance-one children}
+
+The hypothesis $D/\ell<\lambda$ in Lemma~\ref{lem:lower} may fail for
+the entropy potential used in the large-kernel converse. The following
+estimate deals with precisely this case.
+
+\begin{lemma}\label{lem:ramp}
+For each kernel with $D<\ell$ there is $\lambda'\in(D/\ell,1)$ for which
+\eqref{eq:lowergap} holds at all sufficiently small fixed targets, for
+every $W\in\bms$.
+\end{lemma}
+
+\begin{proof}
+For a constant $Y$ to be chosen, let
+\[
+ f(y)=\exp(-y/Y)\min\{1,(y/Y-1)_+\},\qquad f(\infty)=0,
+\]
+where $x_+=\max(x,0)$. On the support $I\ge1-\exp(-Y)$, and
+$f\le Z^{1/Y}$. The repetition child reaches $y>Y$ in finite depth.
+These facts and \eqref{eq:standard} give the support and decay
+assumptions of Lemma~\ref{lem:lower}, using a larger cutoff there.
+
+On $Y\le y\le3Y$, the Lipschitz constant $2/Y$ and \eqref{eq:y} give
+the \emph{additive} estimate
+\[
+ f(y_i)\ge f(y)-\frac{2\ell\ln2}{Y}\qquad (D_i=1).
+\]
+In particular a child may fall below the start of the ramp. For any
+one $D_i\ge2$ we have $2Y-\ell\ln 2\le y_i\le3\ell Y$, so for large
+$Y$ it contributes at least $\exp(-3\ell)/2$. Choose $Y$ such that
+$2D\ell\ln2/Y\le\exp(-3\ell)/4$. Then
+\[
+ \ell Tf\ge D f(y)+\tfrac14\exp(-3\ell)
+        \ge\bigl(D+\tfrac14\exp(-3\ell)\bigr) f(y),
+\]
+where the last step uses $f\le1$.
+
+If $y>3Y$, all distance-one children have $2Y\le y_i\le y$ and lie on
+the decreasing exponential part. For large $Y$ the child in
+\eqref{eq:parity} has $Z_i/Z\ge5/4$ and contributes at least
+$(5/4)^{1/Y}f(y)$. Below $Y$ the parent value is zero. The smaller of
+the two strict gains therefore gives $Tf\ge\lambda'f$ for some
+$D/\ell<\lambda'<1$. Apply Lemma~\ref{lem:lower}.
+\end{proof}
+
+\section{A binomial comparison for ordered entropies}\label{sec:maj}
+
+Write $H_i=H(W_i)$ and let $H_{[1]}\ge\cdots\ge H_{[\ell]}$ be their
+decreasing rearrangement. For an erasure pattern of size $B$, at most
+$B$ independent linear forms can remain uncertain. The same bound in
+expectation governs arbitrary BMS channels when the erasure probability
+is set equal to the conditional entropy.
+
+\begin{proposition}\label{prop:maj}
+For every $A\in\GL_\ell(\F)$ and $1\le k\le\ell$,
+\begin{equation}\label{eq:majorization}
+ \sum_{i=1}^k H_{[i]}\le\E\min(k,B)
+    =\sum_{i=1}^k\Pr(B\ge i),\qquad B\sim\Bin(\ell,H).
+\end{equation}
+There is equality for $k=\ell$.
+\end{proposition}
+
+\begin{proof}
+Choose any $k$ indices. In each conditional entropy drop the earlier
+bits outside the chosen set. This can only increase the sum, which
+then equals $H(MX\mid Y)$ by the chain rule, for the matrix $M$ of
+the chosen rows.
+
+Replace one use by a BEC of entropy $H$. To see that the conditional
+entropy of $MX$ cannot decrease, write $MX=V+cX_j$, where $c$ is
+column $j$ of $M$. A zero column needs no argument. Otherwise, given
+the other outputs, the coset of $V$ modulo the span of $c$ is
+unaffected by the replacement. Condition on that coset as well. If
+one representative has probability $r$ before adding $cX_j$, the
+entropy within the coset after observing $Y_j$ is
+$h(r+(1-2r)p)$, up to reflection of the argument. Here $r$ is fixed
+by the other observations and the coset, independently of $(X_j,Y_j)$.
+
+This last expression is convex as a function of $h(p)$, the scalar
+convexity in Mrs.~Gerber's lemma \cite{WZ}. Indeed, with $a=|1-2r|$
+its derivative in $h(p)$ is
+\[
+ a\,\frac{\atanh(ad)}{\atanh d},\qquad d=1-2p .
+\]
+The quotient is nonincreasing in $d$ because the coefficient ratios of
+the two power series are $a^{2k+1}$, nonincreasing in $k$. Pairing terms
+of opposite order in the derivative of the quotient gives this sign.
+As $h(p)$ increases, $d$ decreases. Continuity covers the endpoints.
+The chord between entropies zero and one now bounds the conditional
+mean from above by exactly its erasure replacement.
+
+After all replacements, the entropy conditional on the erasure pattern
+and revealed bits is the rank of the erased columns of $M$. This is
+at most $\min(k,B)$. Choose the $k$ largest entries and use $TH=H$
+for equality at $k=\ell$.
+\end{proof}
+
+For $\ell=2$ and $x=H$, the entropies are $x-d_0,x+d_0$ in increasing
+order, with $0\le d_0\le x(1-x)$. For the \Ar{} kernel on the BEC the
+two values are $x^2$ and $2x-x^2$. Thus the erasure pair gives the
+largest possible separation. We next show how to use this comparison
+with a finite polygonal witness without assuming its concavity.
+
+\section{One-dimensional certificates for the binary transform}\label{sec:one}
+
+Both certificates in this section are constructed and tested by
+\id{entropy\_and\_erasure\_checks}. The first part of that routine proves
+the finite inequalities for the entropy lower bound. Its second part
+modifies the same function near the endpoints for the erasure upper
+bound. We give the reductions to finite tests because testing the values
+at the parent mesh alone would miss the knots of the compositions.
+
+\subsection{Constructing the polygon}
+
+Use zero and the dyadic intervals $[2^{-j},2^{1-j}]$,
+$2\le j\le68$, each divided into $2048$ equal parts. This gives
+$137\,217$ intervals on $[0,1/2]$, counting the interval from zero to
+$\delta=2^{-68}$. All coordinates have denominator $D_*=2048\cdot2^{68}$.
+Reflect across $1/2$. At a knot $x=z/D_*$ initialize the height to
+$10^{20}z(D_*-z)$. For 150 steps evaluate the current linear
+interpolant at $x^2$ and $2x-x^2$, reflecting before interpolation.
+Round both values down, average them and round down again to obtain
+the next height. Let $f$ be the final symmetric linear interpolant.
+This procedure specifies the integers uniquely. No convergence property
+of the iteration enters the argument.
+
+\subsection{Entropy lower bound}
+
+Put $\lambda_-=0.82603241$. We prove
+\begin{equation}\label{eq:entcert}
+ f(x-d_0)+f(x+d_0)\ge 2\lambda_- f(x)
+ \qquad (0\le d_0\le x(1-x)).
+\end{equation}
+By reflection we may assume $x\le1/2$. The routine checks that
+$f(0)=0$ and that all slopes on the left half are positive. It also checks
+\begin{align}
+ f'(y)&\ge f'(z) &&(0<y\le z\le1/2,\ z\ge3y/2),\label{eq:slope}\\
+ f(4x/5)&\ge 7f(x)/10 &&(0\le x\le1/2).\label{eq:scale}
+\end{align}
+The derivatives are taken off the knots. For a parent interval with
+left endpoint $a$, the maximum in the slope comparison runs from the
+interval containing $3a/2$ to the midpoint, taking the right interval
+at a knot. This covers every required $z$ for all $y$ in the interval.
+For \eqref{eq:scale}, testing the knots of either side suffices, since
+the difference is affine between successive knots.
+
+If $d_0\ge x/5$ then $x+d_0\ge3(x-d_0)/2$. As long as $x+d_0\le1/2$,
+\eqref{eq:slope} shows that the left side of \eqref{eq:entcert} is
+nonincreasing in $d_0$. Once $x+d_0$ crosses the midpoint both terms
+are nonincreasing, even if the crossing occurs before $x/5$. For smaller
+$d_0$ still below the fold, \eqref{eq:scale} and monotonicity give a
+sum at least $1.7f(x)$. Since $1.7>2\lambda_-$, it remains to check
+only $d_0=x(1-x)$.
+
+For a function $g$ let $[g]_{a,b}$ denote its affine chord on a mesh
+interval $[a,b]$. Put
+\[
+ u(x)=x^2,\qquad v(x)=2x-x^2,\qquad
+ v_*(x)=\min\{v(x),(1-x)^2\},\qquad \tau=(b-a)^2/4 .
+\]
+On intervals with $a>0$ use the two affine arguments
+$[u]_{a,b}-\tau$ and $[v_*]_{a,b}-\tau$, clipping each from below at
+zero. They minorize $u$ and $v_*$, respectively. Indeed, a quadratic
+with leading coefficient $\pm1$ differs from its chord by at most
+$\tau$, and the chord of the minimum lies below both chords. On the
+first interval use zero and $[v]_{0,\delta}$, valid by concavity of $v$
+there. Monotonicity on the left half gives a lower bound on
+$f(u(x))+f(v(x))$.
+
+The routine tests this lower bound against $2\lambda_- f(x)$ at both
+parent endpoints and all preimages of half-mesh knots under the two
+affine arguments, including zero for clipping. On each intervening
+interval the comparison is affine. For example, at parameter $p/d$
+between the endpoints the helper \id{line} returns $4dD_*^2$ times
+the value at the clipped normalized argument. The helper \id{value}
+evaluates an interpolant by clearing denominators. All slope and chord
+tests are integer comparisons.
+
+This proves \eqref{eq:entcert}. Proposition~\ref{prop:maj} gives
+$T(f\circ H)\ge\lambda_-(f\circ H)$. The finite polygon is comparable
+to $\min(x,1-x)$, by the strictly positive left slopes and reflection.
+Since $D=1$ and $Z^2\le H\le Z$, both parts of Lemma~\ref{lem:lower}
+apply. The exact comparison
+$2^{50000}\lambda_-^{181337}>1$ gives $d_2(\lambda_-)>3.62674$.
+
+\subsection{Erasure upper bound}
+
+The BEC remains an erasure channel under both branches, with erasure
+probabilities $u(x),v(x)$ at parent erasure probability $x$. Here
+$H=Z=x$. The linear behavior of $f$ at zero would give an average
+ratio tending to one. Instead define
+\[
+ F(x)=
+ \begin{cases}
+ f(\delta)\sqrt{x/\delta},&0\le x\le\delta,\\
+ f(x),&\delta\le x\le1/2,
+ \end{cases}
+ \qquad F(1-x)=F(x).
+\]
+Put $\lambda_B=0.82603280$. On $0<x\le\delta$ the finite comparisons
+give
+\[
+ F(2x)\le (2\lambda_B-10^{-8})F(x).
+\]
+For $2x\le\delta$ the ratio is $\sqrt2$. For $2x\in[\delta,2\delta]$
+the left side is polygonal, and testing its knots suffices by concavity
+of the right side. The routine squares the nonnegative terms to perform
+these comparisons. Since $F(x^2)/F(x)=\sqrt{x}\le2^{-34}<10^{-8}$
+and $F(v(x))\le F(2x)$ on the tail, the required bound follows there.
+
+On every other left-half interval $[a,b]$, let $L_a$ be the maximum
+positive slope of $f$ from $v(a)$ to $1/2$, taken as zero for
+$v(a)\ge1/2$. The upper estimate used is
+\begin{align*}
+ F(u(x))+F(v(x))
+ &\le f([u]_{a,b}(x))+f([v]_{a,b}(x))\\
+ &\quad+\ind_{\{a^2<\delta\}} f(\delta)b/\sqrt\delta+\tau L_a .
+\end{align*}
+Indeed $u$ lies below its chord on the increasing half, and the extra
+tail term bounds the full modified value whenever $x^2<\delta$. The
+second argument stays in $[\delta,3/4]$ and lies above its chord by at
+most $\tau$. Only positive slopes can increase the value, even on an
+interval crossing the fold. The helper \id{sym} uses the full reflected
+polygon. Comparing this upper estimate with $2\lambda_B f(x)$ at
+the parent endpoints and at every preimage of a reflected knot under
+either chord exhausts the affine pieces.
+
+Thus $TF\le\lambda_B F$ on the erasure family. By symmetry the modified
+tail also dominates a constant times $1-x$ near one. Lemma~\ref{lem:upper}
+and $2^{4000}\lambda_B^{14507}<1$ give the erasure upper bound of
+Theorem~\ref{thm:binary}.
+
+\section{What two posterior moments determine}\label{sec:moments}
+
+Use $-$ for the parity child and $+$ for the second bit given parity.
+For example, an erasure channel with erasure probability $3/5$ and a
+binary symmetric channel with crossover probability $1/10$ both have
+$Z=3/5$. Both have $Z_+=9/25$. The parity overlaps, however, are
+$21/25$ and $3\sqrt{41}/25$ respectively. A scalar bound required to
+hold separately for each channel must allow either value at the same
+parent. We first quantify the cost of this restriction.
+
+\subsection{A limitation of scalar one-step contraction}\label{sec:barrier}
+
+\begin{proposition}\label{prop:barrier}
+Let $F:[0,1]\to[0,\infty)$ be bounded and bounded away from zero on
+compact subintervals of $(0,1)$. If for every BMS channel
+\[
+ \tfrac12\bigl(F(Z_-)+F(Z_+)\bigr)\le\rho F(Z),\qquad 0<\rho<1,
+\]
+then $\rho\ge0.86263$. Consequently $d_2(\rho)>4.69$.
+\end{proposition}
+
+\begin{proof}
+For $x\in[0,1]$ put
+\[
+ L(x)=x\sqrt{2-x^2},\quad U(x)=2x-x^2,\quad
+ a_*=\frac{76677}{131072},\quad B(x)=\max\{L(x),\min\{a_*,U(x)\}\}.
+\]
+At each fixed $x$ mix an erasure channel of overlap $x$ and a binary
+symmetric channel with constant posterior overlap $x$. Reveal the
+independent component label to the receiver. The mean overlap is $x$
+and the plus overlap is $x^2$ for every mixture, as follows also from
+\eqref{eq:children} below. By the parity formula $c(u,w)$ the minus
+overlap is a continuous quadratic in the mixing probability, with
+endpoint values $L(x)$ and $U(x)$. Since $L(x)\le U(x)$, the
+intermediate value theorem gives a channel attaining $B(x)$. Both
+endpoint maps are nondecreasing, hence so is $B$.
+
+Define $Kf(x)=(f(x^2)+f(B(x)))/2$. The routine
+\id{scalar\_obstruction} partitions the unit interval into $n=131072$
+equal cells, with index $\min(n-1,\lfloor nx\rfloor)$. The first and
+last three cells have height zero. On the remaining cells start with
+height $10^{40}$. For each retained cell enclose each image by all
+indices from the floored left image through the floored right image,
+inclusive. Monotonicity justifies these ranges. The helper \id{branch}
+computes $\lfloor n B(i/n)\rfloor$ exactly by an integer square root
+and integer divisions. For 99 iterations replace each retained height
+by the floored average of the two minima on its image ranges.
+
+For the resulting step function $u$, the routine checks positivity on
+the $131066$ retained cells and verifies that the average of the two
+minima is at least $0.86263$ times the parent height. On the six
+zero-height cells the inequality is automatic. Thus $Ku\ge0.86263u$
+on the whole interval. The support is separated from the endpoints,
+so $F\ge c u$ for some $c>0$. Attainability at each $x$ gives
+$KF\le\rho F$. Positivity of $K$ implies for every $k\ge1$ that
+\[
+ \rho^kF(x)\ge K^kF(x)\ge c K^ku(x)\ge c(0.86263)^k u(x).
+\]
+Take $k$th roots at any $x$ with $u(x)>0$ and let $k\to\infty$.
+Finally $2^{100}(0.86263)^{469}>1$ proves the stated exponent comparison.
+\end{proof}
+
+The comparison concerns the exponent delivered by this one-step
+inequality. Successive applications of $K$ may choose unrelated
+channels at successive depths. No such trajectory is required to occur
+in a polarization tree, so the proposition imposes no lower bound of
+$4.69$ on the SC exponent.
+
+\subsection{Coordinates and exact child identities}
+
+Take
+\[
+ x=\E z=Z,\qquad b=\E z^2,\qquad
+ t=\frac{x-b}{x(1-x)},\qquad q=xt,\qquad v=1-(1-x)t=\frac bx .
+\]
+We use $t$ only for $0<x<1$. Since $x^2\le b\le x$, we have
+$0\le t\le1$ and $v-q=1-t$. At an erasure channel $t=0$ and at a
+constant-overlap channel $t=1$. The mixture in
+Proposition~\ref{prop:barrier} realizes every intermediate $t$ by
+giving weight $t$ to the latter component.
+
+For independent copies $u,w$ of $z$, put $c=c(u,w)$ and
+$\beta=\sqrt{(1-u^2)(1-w^2)}$. Multiplying the two binary posterior
+pairs and conditioning on parity gives two possible second-bit overlaps
+$uw/(1\pm \beta)$ with respective probabilities $(1\pm \beta)/2$,
+up to exchange of the parity labels. Omit events of probability zero.
+Averaging the first two powers gives
+\begin{equation}\label{eq:children}
+ \begin{aligned}
+ x_-&=\E c, & b_-&=2b-b^2,\\
+ x_+&=x^2, & b_+&=\E\frac{u^2w^2}{c^2}.
+ \end{aligned}
+\end{equation}
+At $c=0$ both bits are known and the quotient is defined to be zero.
+We use $t_\pm=(x_\pm-b_\pm)/(x_\pm(1-x_\pm))$ for the corresponding
+normalized moments.
+
+\subsection{Enclosing the parity child}
+
+Put
+\[
+ F_0(s)=\frac{2}{2-s+\sqrt{2-s^2}},\qquad
+ R(x,r)=2-x-(1-x)^2r .
+\]
+We claim that a single parameter $r$ suffices for both coordinates,
+with
+\begin{align}
+ \frac{xt^2 F_0(v)}{v}&\le r\le t F_0(q),\label{eq:rrange}\\
+ x_-&=xR(x,r),&
+ t_-&=\frac{t(2+xt)-r}{R(x,r)(1+xr)}.\label{eq:minus}
+\end{align}
+To bound $\E c$, fix $0<w<1$. The third derivative of $c(u,w)$ in
+$u$ is $-3w^2(1-w^2)^2u/c^5\le0$. The Hermite quadratic at $0$ and
+the double node $v$ majorizes $c$, while the quadratic at the double
+node $q$ and $1$ minorizes it. Indeed the remainder has the sign of the
+third derivative times $u(u-v)^2$ or $(u-q)^2(u-1)$, respectively, by
+three applications of Rolle's theorem. The cases $w=0,1$ are linear
+or constant.
+
+The laws on $\{0,v\}$ and $\{q,1\}$ placing masses $x/v$ at $v$
+and $(1-x)/(1-q)$ at $q$, respectively, match both moments.
+Quadratics have the same expectation under a matching law, and each
+interpolant agrees with $c$ on the corresponding support. Replacing
+first one argument and then the other by independent copies of these
+laws therefore bounds $x_-$ above and below.
+
+For either law with an interior atom $s$ of mass $p_s$, the difference
+$u+w-uw-c(u,w)$ vanishes unless both atoms are interior. Rationalizing
+at $(s,s)$ gives
+\[
+ 2x-x^2-\E c=p_s^2 s(1-s)^2 F_0(s)
+                 =\frac{(x-b)^2}{s}F_0(s).
+\]
+Divide by $x(1-x)^2$ to obtain \eqref{eq:rrange}. For $t=0$ the
+overlap takes only the values zero and one and $r=0$ directly.
+Substituting $b=x-x(1-x)t$ yields
+\[
+ 1-x_-=(1-x)^2(1+xr),\qquad
+ x_--b_-=x(1-x)^2\bigl(t(2+xt)-r\bigr),
+\]
+which proves \eqref{eq:minus}. The function $F_0$ is increasing and
+$F_0(s)/s$ is decreasing on $(0,1]$, since the derivative of
+$s(2-s+\sqrt{2-s^2})$ is
+$2-2s+2(1-s^2)/\sqrt{2-s^2}\ge0$.
+
+\subsection{Enclosing the second child}
+
+We will use the two-sided estimate
+\begin{equation}\label{eq:plus}
+ \max\left\{\frac{x^4}{b_-},\ b^2+(x-b)^2 L\right\}
+   \le b_+\le
+ \min\left\{\frac{b}{2-b},\ \frac{x^2+b^2}{2}\right\}.
+\end{equation}
+The first lower bound is Cauchy--Schwarz on $uw/c$ and $c$.
+The fraction in \eqref{eq:children} is separately concave in $u^2$
+and $w^2$, giving the first upper bound by two applications of Jensen's
+inequality. For the second use $c^2\ge uw(2-uw)$ and
+$1/(2-s)\le(1+s)/2$ for $0\le s\le1$.
+
+We derive a computable choice of $L$ that improves on $b_+\ge b^2$.
+If $x=b$ set $L=0$. Otherwise let $\nu$ be the law of $u$ reweighted
+by $u(1-u)/(x-b)$ and let $a=\E_\nu u$. The endpoint atoms drop out.
+Consequently
+$\E_\nu(1/u)\le(1-x)/(x-b)=1/q$, so $a\ge q>0$. Subtracting
+$b^2=\E(u^2w^2)$ before reweighting gives
+\begin{align}
+ \frac{b_+-b^2}{(x-b)^2}
+ &=\E_{\nu\otimes\nu}
+      \frac{(1+u)(1+w)}{u/w+w/u-uw}\notag\\
+ &\ge\frac{\bigl(\E_\nu\sqrt{1+u}\bigr)^4}{2a/q-a^2}.
+ \label{eq:Lraw}
+\end{align}
+Indeed the mean denominator is $2a\E_\nu(1/u)-a^2$, and
+Cauchy--Schwarz bounds the mean quotient below by the squared mean
+of the square root of the numerator divided by the mean denominator.
+
+The following elementary bounds further reduce \eqref{eq:Lraw} to
+the mean $a$ alone.
+\begin{equation}\label{eq:minorant}
+ \sqrt{1+u}\ge1+0.4142u+0.06u(1-u),\qquad
+ \E_\nu u(1-u)\ge\frac{(1-a)^2q}{1-q}.
+\end{equation}
+For the first, put $\gamma=0.4742$ and $\xi=0.06$. Subtract the
+square of $1+\gamma u-\xi u^2$ from $1+u$ and divide by $u>0$.
+The resulting polynomial
+$1-2\gamma+(2\xi-\gamma^2)u+2\gamma\xi u^2-\xi^2u^3$
+has increasing derivative on $[0,1]$. Its derivative at one is negative
+and its value there is positive, as checked by the two integer tests in
+\id{lower\_L}. The second bound follows by applying Cauchy--Schwarz
+to $\sqrt{u(1-u)}$ and $\sqrt{(1-u)/u}$ under $\nu$.
+
+Take $T_0=2048$. Given a lower bound $i/T_0\le q$, $1\le i<T_0$,
+the routine \id{lower\_L} uses the minimum over $i\le j\le T_0$ of
+\begin{equation}\label{eq:L}
+ \frac{\bigl[1+0.4142(j-1)/T_0+
+             0.06(1-j/T_0)^2 i/(T_0-i)\bigr]^4}
+      {2j/i-(j/T_0)^2}.
+\end{equation}
+For $(j-1)/T_0\le a\le j/T_0$ the numerator bounds that of
+\eqref{eq:Lraw} below by \eqref{eq:minorant}, and the denominator
+bounds it above since $2a/q-a^2$ increases in $a$ and decreases in
+$q$. The bins cover $a\ge q$ including equality. Capping the result at
+five and rounding down to a multiple of $10^{-12}$ preserve validity.
+For $i=0$ use $L=0$.
+
+As boundary checks, at $t=0$ both children have $t_\pm=0$. At $t=1$,
+$u=w=x$ almost surely, so $r=F_0(x)$, $t_-=1$ and
+$t_+=1/(2-x^2)$. At $x=0,1$ both children remain at the endpoint,
+without any normalization.
+
+\section{The uniform two-moment certificate}\label{sec:cells}
+
+\subsection{Potential and grid}
+
+In this section only, $n=4096$ and $m=512$ denote grid sizes. Assign
+$(x,t)$ the indices
+\[
+ i=\min\{n-1,\lfloor nx\rfloor\},\qquad
+ j=\min\{m-1,\lfloor mt\rfloor\}.
+\]
+For an array of strictly positive integers $h_{ij}$ define
+\begin{equation}\label{eq:table}
+ F(W)=[x(1-x)]^{3/4}h_{ij}\quad(0<x<1),\qquad F=0\quad(x=0,1).
+\end{equation}
+The routine \id{unpack} reads the array from the embedded base64 and
+LZMA data in \id{verify.py}. Each unsigned base-$128$ integer uses
+least significant groups first. The values $2k$ and $2k+1$ represent
+$k$ and $-k-1$. Sum these signed differences across each row, starting
+at zero, and add the resulting row to the preceding decoded row,
+initially all zeros. The routine checks positivity and exhaustion of
+the decoded bytes. The proof uses the entries only through exact
+inequalities. In particular no interpolation across cells or convergence
+of a numerical search is required.
+
+We detail the interval calculations in \id{arikan\_upper}. For the
+parent cell take its closure $[a,B]\times[J,U]$, in normalized
+coordinates, and put
+\[
+ v_0=1-(1-a)U,\qquad w=1-(1-B)J,\qquad q_0=aJ,\qquad b_0=a v_0 .
+\]
+Thus $v_0\le v\le w$, $q\ge q_0$ and $b\ge b_0$. Closed rectangles
+ensure coverage even when a child is exactly on a grid boundary.
+
+\subsection{Plus rectangle}
+
+The first coordinate lies in $[a^2,B^2]$. For the second use
+$t_+=(1-b_+/x^2)/(1-x^2)$. Substitution of the upper bounds of
+\eqref{eq:plus} gives the lower estimates
+\[
+ \frac{t(1+v)}{2(1+x)},\qquad
+ \frac{(1+x^2)t-(1-x)}{x(2-b)(1+x)}.
+\]
+It follows that
+\begin{equation}\label{eq:pluslow}
+ t_+\ge\max\left\{
+ \frac{J(1+v_0)}{2(1+B)},\
+ \frac{(1+a^2)J-(1-a)}{B(2-b_0)(1+B)}
+ \right\}.
+\end{equation}
+A negative second numerator can be ignored because the first bound is
+nonnegative. For upper estimates the two lower bounds in
+\eqref{eq:plus} give, using $1-b=(1-x)(1+q)$,
+\[
+ t_+\le\frac{t[2-(1-x)(1+L)t]}{1+x},
+ \qquad
+ t_+\le\frac{1-(1-x)(1+q)^2/(1+x)}{b(2-b)} .
+\]
+Therefore take the smaller of
+\begin{equation}\label{eq:plusup}
+ \max_{0\le u\le U}\frac{u[2-(1-B)(1+L)u]}{1+a},
+ \qquad
+ \frac{1-(1-B)(1+q_0)^2/(1+B)}{b_0(2-b_0)} ,
+\end{equation}
+omitting the second at $b_0=0$. Here $L$ uses
+$i=\lfloor T_0 q_0\rfloor$ in \eqref{eq:L}. The quadratic maximum
+occurs at $U$ or at the vertex if it lies in the interval. The weight
+ratio before raising to the power $3/4$ is
+$x_+(1-x_+)/[x(1-x)]=x(1+x)\le B(1+B)$.
+
+\subsection{Minus rectangles}
+
+By the monotonicities following \eqref{eq:minus}, the full parameter
+range lies between
+\[
+ aJ^2 F_0(w)/w\qquad\text{and}\qquad U F_0(BU).
+\]
+Here $w>0$ on every cell. Round these endpoints outward at scale
+$P=10^{15}$ and intersect with $[0,1]$. To spell out the rounding, set
+$D_0=nm$, $W_0=D_0w$, $Q_0=D_0BU$ and
+$k(z)=\lfloor P\sqrt{2D_0^2-z^2}\rfloor$ for integral $z$. The code
+uses $k(W_0)+1$ for the radical in the lower endpoint denominator
+and $k(Q_0)$ for the upper one. It floors the lower scaled quotient
+and adds one to the floor of the upper scaled quotient. Both choices
+are safe also at exact squares. Partition the result into 17 pieces
+by flooring the equally spaced division points at the same scale.
+Consecutive pieces share an endpoint.
+
+For one piece $[r,s]$ write $u$ for the true parameter. Differentiation
+gives $\partial_x(xR(x,u))=(1-x)[2-u(1-3x)]\ge0$ and $xR(x,u)$
+decreases in $u$. Hence
+\[
+ a R(a,s)\le x_-\le B R(B,r).
+\]
+For fixed parent $(x,t)$ the value $t_-$ decreases with $u$, since
+$(z-b_-)/(z(1-z))$ increases in $z\in(0,1)$. Its derivative has
+numerator $(z-b_-)^2+b_-(1-b_-)\ge0$. This comparison also holds for
+auxiliary parameters beyond the realizable range. Define
+\[
+ \begin{aligned}
+ A_u&=\max\{R(a,u),R(B,u)\},& B_u&=\min\{R(a,u),R(B,u)\},\\
+ X_u&=A_u(1+Bu),& \Delta&=B-a .
+ \end{aligned}
+\]
+The concave quadratic $R$ satisfies
+$1\le B_u\le R(x,u)\le A_u+\Delta^2/4$. Evaluating the lower bound
+at $s$ and the upper bound at $r$ in \eqref{eq:minus} thus gives
+\begin{equation}\label{eq:minusbox}
+ \frac{[J(2+aJ)-s]_+}{(A_s+\Delta^2/4)(1+Bs)}
+ \le t_-\le\frac{U(2+BU)-r}{B_r(1+ar)} .
+\end{equation}
+The lower bound uses $t_-\ge0$ whenever the lower numerator is negative.
+
+The ratio of the weights before taking powers satisfies
+\begin{align}
+ \frac{x_-(1-x_-)}{x(1-x)}
+ &=(1-x)R(x,u)(1+xu)\le M,\notag\\
+ M&=(1-a)\left(\max\{X_r,X_s\}+\frac{\Delta^2}{2}
+                  +\frac{B(1-a)^2(s-r)^2}{4}\right).\label{eq:M}
+\end{align}
+Indeed replace $1+xu$ by $1+Bu$. The product with $R(x,u)$ is then
+quadratic in $u$, with leading coefficient $-B(1-x)^2$. Its chord
+error is bounded by the last term in parentheses. At either endpoint
+the allowance for maximizing $R$ over the parent interval is at most
+$\Delta^2/4$ times a factor at most two.
+
+\subsection{Integer comparison and conclusion}
+
+Let $h_+$ and $h_-$ be the maximum heights in the respective child
+rectangles. To include the cells containing both endpoints of each
+coordinate, multiply the bounds by the corresponding grid size, floor
+both, and clip as in \eqref{eq:table}. For an inclusive column range of
+length $d$ the helper \id{rectangle} uses two blocks of length
+$2^{\lfloor\log d\rfloor}$ at the two ends. Their union covers exactly
+the range. The routine takes maxima over all included rows.
+
+Set $Q=10^{12}$, $\lambda=0.84918$ and
+\[
+ w_+=1+\left\lfloor\bigl(Q^4[B(1+B)]^3\bigr)^{1/4}\right\rfloor .
+\]
+The floor is exact by an integer division and two nested integer square
+roots. In particular $w_+/Q\ge[B(1+B)]^{3/4}$. For each parent and
+each piece the routine checks
+\begin{equation}\label{eq:comparison}
+ S=2Q\lambda h_{ij}-w_+h_+>0,\qquad
+ M^3(Q h_-)^4\le S^4 .
+\end{equation}
+Here $Q\lambda$ is integral and $M=\mathtt{wt}/f_*$ with
+$f_*=4n^4P^2$. The second comparison is implemented as
+$\mathtt{wt}^3 f_*(Qh_-)^4\le(S f_*)^4$. The sign check on $S$ permits
+taking fourth roots. Consequently
+\[
+ \frac{F(W_+)+F(W_-)}{[x(1-x)]^{3/4}}
+ \le (w_+/Q)h_++M^{3/4}h_-\le 2\lambda h_{ij}.
+\]
+All $4096\cdot512\cdot17=35\,651\,584$ comparisons hold. The endpoints
+$x=0,1$ satisfy the contraction directly.
+
+Thus $TF\le\lambda F$ for \eqref{eq:table}. The finite positive table
+gives the interior bounds, and $I\le1-Z^2$ gives $I\le CF$ near $Z=1$.
+Lemma~\ref{lem:upper} applies since $D=1$. The integer comparison
+$2^{25}(0.84918)^{106}<1$ gives $d_2(0.84918)<106/25=4.24$.
+Together with Section~\ref{sec:one} this proves Theorem~\ref{thm:binary}.
+
+\section{The large-kernel converse}\label{sec:converse}
+
+We now turn to Theorem~\ref{thm:large}. The entropy comparison
+\eqref{eq:majorization} suggests using $\sqrt{x(1-x)}$ as a potential.
+For a binomial count of parameter $x$, the transition occurs on a scale
+$\sqrt{\ell x(1-x)}$. Dividing by this potential removes the dependence
+on $x$ in the interior. We truncate its endpoint slopes so that the
+potential is also dominated by both entropy and capacity.
+
+\subsection{Normal approximation}
+
+We record the approximation needed in both directions. In each row
+take $\ell$ independent identically distributed summands whose common
+law may vary with $\ell$. If the variance is bounded away from zero
+and the third absolute centered moment is bounded, then the distribution
+function of the standardized sum converges uniformly to $\Phi$.
+
+Indeed, standardize the summands to mean zero and variance one, and
+replace them successively by independent standard normals. For a smooth
+test function $\psi$, Taylor expansion through degree two, conditioning
+on all other summands, gives a total difference in expectation of at
+most $C\|\psi'''\|_\infty/\sqrt\ell$ after scaling the sum by
+$1/\sqrt\ell$. The terms of orders zero, one and two cancel at each
+replacement. Sandwich a half-line indicator between translates of a
+smooth transition of width $r$ with third derivative bounded by
+$C/r^3$. One such transition is obtained by integrating a normalized
+multiple of $t^3(1-t)^3$ on $[0,1]$ and extending by constants. The
+Gaussian mass between the two cutoffs is at most $2r/\sqrt{2\pi}$.
+Take $r=\ell^{-1/8}$. Continuity of $\Phi$ gives the same approximation
+for strict or inclusive tails, even when the summands have atoms.
+
+\subsection{The binomial profile}
+
+For fixed $c\ge1$ define the concave function
+\[
+ f_c(x)=\min\{cx,c(1-x),\sqrt{x(1-x)}\},\qquad
+ G_c=\int_{\R} f_c(\Phi(t))\,dt.
+\]
+It satisfies $x(1-x)\le f_c(x)\le c\min(x,1-x)$, and
+$G_c\uparrow G$ by monotone convergence. With $B\sim\Bin(\ell,H)$ and
+$q_i=\Pr(B\ge i)$, Proposition~\ref{prop:maj} gives
+\begin{equation}\label{eq:hinges}
+ \sum_{i=1}^{\ell} f_c(H_i)\ge\sum_{i=1}^{\ell}f_c(q_i).
+\end{equation}
+For completeness, $\sum_i(z_i-t)_+$ is the maximum over $0\le k\le\ell$
+of $\sum_{i\le k}z_{[i]}-kt$. The decreasing vector $(q_i)$ therefore
+has the larger sum for each such hinge. The concave polygon interpolating
+$f_c$ at all coordinates of the two vectors and the endpoints is affine
+minus a nonnegative combination of these hinges. The affine terms have
+equal sums, which proves \eqref{eq:hinges}.
+
+\begin{lemma}\label{lem:binomial}
+For each fixed $c\ge1$,
+\[
+ \liminf_{\ell\to\infty}\ \inf_{0<x<1}
+ \frac{\sum_{i=1}^{\ell} f_c(\Pr\{\Bin(\ell,x)\ge i\})}
+      {\sqrt\ell\, f_c(x)}\ge G_c .
+\]
+\end{lemma}
+
+\begin{proof}
+Consider first any sequence of parameters bounded away from zero and
+one. Put $s_x=\sqrt{\ell x(1-x)}$ and keep only indices
+$|i-\ell x|\le M s_x$ for fixed $M$. The normal approximation and a
+Riemann sum with spacing $1/s_x$ give, after dividing the restricted
+sum by $s_x$, the limit $\int_{-M}^M f_c(\Phi(t))\,dt$ by symmetry.
+Since $\sqrt\ell f_c(x)\le s_x$, letting $M\to\infty$ gives the claim
+on these sequences.
+
+Suppose instead $m=\min(x,1-x)\to0$. For independent binomial counts
+$B,B'$ with this parameter $x$, write $q_i=\Pr(B\ge i)$. Counting
+the integer thresholds between the two samples gives
+\[
+ \sum_i f_c(q_i)\ge\sum_i q_i(1-q_i)=\tfrac12\E|B-B'|.
+\]
+The difference has variance $v=2\ell x(1-x)$ and fourth moment at
+most $v+3v^2$, by expanding the sum of independent centered differences
+of Bernoulli variables of absolute value at most one. Interpolation
+between the first and fourth absolute moments gives
+\[
+ \E|B-B'|\ge\frac{v^{3/2}}{\sqrt{v+3v^2}}
+    \ge c_0\min(\ell m,\sqrt{\ell m})
+\]
+for an absolute $c_0>0$. Since $f_c(x)\le cm$, the ratio in the lemma
+is at least $(c_0/2c)\min(\sqrt\ell,m^{-1/2})$. This tends to infinity.
+Every sequence of parameters has a subsequence converging in $[0,1]$,
+so the two cases give the uniform assertion.
+\end{proof}
+
+\subsection{Application to arbitrary orders}
+
+Choose $c$ so that $G_c>G-\eps/2$. For all sufficiently large $\ell$,
+\eqref{eq:hinges} and Lemma~\ref{lem:binomial} imply
+\[
+ T(f_c\circ H)\ge\lambda(f_c\circ H),\qquad
+ \lambda=(G-\eps)/\sqrt\ell .
+\]
+The sum converse follows from Lemma~\ref{lem:lower} since
+$\ell\lambda>1$. For block error, when $D/\ell<\lambda$, the same
+lemma applies by $f_c(H)\le c\min(H,I)$ and \eqref{eq:standard}. When
+$\lambda\le D/\ell<1$, Lemma~\ref{lem:ramp} yields a strictly larger
+factor. When $D=\ell$ the bounded number of selectable bits gives a
+positive limiting gap. There are finitely many matrices at each order,
+so the minimum of the positive target thresholds is positive. As
+$d_\ell(\lambda)=a_\ell^-$, this proves the lower half of
+Theorem~\ref{thm:large}.
+
+\section{One flag for every channel}\label{sec:flag}
+
+The achievability argument uses a complete flag
+$\F^\ell=C_0\supset C_1\supset\cdots\supset C_\ell=\{0\}$.
+The row spans of $A_{1:i}$ realize its successive orthogonal
+complements. We choose the flag using only counts of vectors of each
+weight. Permutation invariance of independent channel uses will then
+turn the counts into estimates for posterior masses. In particular,
+we can choose $A$ before specifying the channel or its alphabet.
+
+\subsection{Simultaneous weight bounds}
+
+Write $M_w=\binom{\ell}{w}$ and $A_{iw}=\#\{v\in C_i:|v|=w\}$.
+For all sufficiently large $\ell$ one can choose an ordered matrix
+satisfying
+\begin{equation}\label{eq:weights}
+ A_{iw}\le M_w 2^{-i}+\ell^2\sqrt{M_w2^{-i}}
+       \qquad (0\le i\le\ell,\ 1\le w\le\ell)
+\end{equation}
+and the same inequalities for $C_i^\perp$ with $i$ replaced by
+$\ell-i$ on the right.
+
+To prove this, choose $A$ uniformly in $\GL_\ell(\F)$. Invariance under
+invertible changes of input coordinates makes $C_i$ a uniform subspace
+of codimension $i$. Write $r=2^{\ell-i}-1$ and $h_*=2^\ell$. A given
+nonzero vector belongs to $C_i$ with probability $r/(h_*-1)\le2^{-i}$.
+Two distinct nonzero binary vectors are linearly independent, so the
+group acts transitively on their ordered pairs. The probability for a
+specified pair is
+\[
+ \frac{r(r-1)}{(h_*-1)(h_*-2)}
+ \le \left(\frac{r}{h_*-1}\right)^2 .
+\]
+The membership indicators have nonpositive covariance, giving
+$\Var A_{iw}\le M_w2^{-i}$. The dual subspaces are uniform as well.
+Chebyshev's inequality and a union bound over both sets of counts give
+failure probability at most $2\ell(\ell+1)/\ell^4=o(1)$. Fix any matrix
+passing \eqref{eq:weights} and its dual counterpart for the remainder
+of the proof.
+
+Let $u=M_w2^{-i}$. If $u<1/(4\ell^4)$ then the right side of
+\eqref{eq:weights} is less than one, forcing $A_{iw}=0$. Otherwise
+$1+\ell^2/\sqrt u\le 1+2\ell^4$. In particular
+\begin{equation}\label{eq:ratio}
+ \frac{2^i A_{iw}}{M_w}\le4\ell^4,\qquad
+ \frac{2^i A_{iw}}{M_w}\le1+\ell^{-18}
+              \quad\text{if }M_w2^{-i}\ge\ell^{40}.
+\end{equation}
+Set $L=\lceil64\log\ell\rceil$. For $i\ge L$ and $1\le w\le15$,
+$M_w2^{-i}\le\ell^{-49}$, so $C_i$ has no nonzero vector of weight
+below 16. The same holds for $C_i^\perp$ when $\ell-i\ge L$. Applying
+the first statement to $C_{i-1}$ for $i>L$ gives $D\le L$.
+
+\subsection{Posterior mass of a prefix}
+
+Let $p_x=\Pr(X=x\mid Y)$ and let $S=-\log p_X$ be the posterior
+information content of the realized word. It is the sum of $\ell$
+independent one-use information contents of mean $H$. The true word
+has positive mass almost surely. The posterior mass at its realized
+prefix of length $i$ is
+\[
+ P_i=\sum_{v\in C_i}p_{X+v}=p_X+\sum_{v\in C_i\setminus\{0\}}p_{X+v}.
+\]
+For any nonnegative function $g$, simultaneous permutation of the input
+and output coordinates preserves their joint law and $S$. Thus
+$\E[g(S)p_{X+v}]$ is constant on each weight class, giving
+\begin{equation}\label{eq:averaged}
+ \E\bigl[g(S)2^i(P_i-p_X)\bigr]
+ =\sum_{w=1}^{\ell}\frac{2^i A_{iw}}{M_w}
+       \sum_{|v|=w}\E[g(S)p_{X+v}].
+\end{equation}
+The weight fractions enter \emph{after averaging}. For a fixed output
+the translated posterior masses need not be constant on a weight
+class. In particular, \eqref{eq:ratio} gives
+$\E[2^i(P_i-p_X)]\le4\ell^4$.
+
+\begin{lemma}\label{lem:prefix}
+Let $s=\lceil80\log\ell\rceil$. For sufficiently large $\ell$, every
+$0\le i\le\ell$ and every BMS channel,
+\begin{equation}\label{eq:tails}
+ \begin{aligned}
+ \sum_{j\le i}(1-H_j)&\le \E(i+s-S)_+ +\ell^{-12},\\
+ \sum_{j>i}H_j&\le \E(S+s-i)_+ +\ell^{-12}.
+ \end{aligned}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The left side of the first inequality equals $\E\log(2^i P_i)$.
+Taking $g(S)=2^{-(i+s-S)_+}$, split this expectation into
+$\E(i+s-S)_+$ and $\E\log(g(S)2^i P_i)$. The diagonal term satisfies
+$g(S)2^ip_X\le2^{-s}$. In \eqref{eq:averaged} the contribution of
+all weights with $M_w2^{-i}\ge\ell^{40}$ is at most $1+\ell^{-18}$
+by \eqref{eq:ratio} and the total posterior mass bound.
+
+The other nonzero weight classes contain at most $\ell^{41}2^i$
+vectors in the whole space. For each such difference $v$,
+\[
+ \E[g(S)p_{X+v}\mid Y]
+    =\sum_{x:p_x>0} p_x g(-\log p_x)p_{x+v}\le2^{-i-s},
+\]
+since $p_x g(-\log p_x)\le2^{-i-s}$. After averaging, the first bound
+of \eqref{eq:ratio} limits their contribution to $4\ell^{45}2^{-s}$.
+Jensen's inequality thus bounds the remaining logarithmic term by
+$\log(1+\ell^{-18}+(1+4\ell^{45})2^{-s})\le\ell^{-12}$.
+
+For the suffix the chain rule gives $\E\log(P_i/p_X)$. Now set
+$g(S)=2^{-(S+s-i)_+}$. As $g(S)\le1$ and $g(S)2^{S-i}\le2^{-s}$,
+\[
+ \E[g(S)P_i/p_X]\le 1+2^{-s}\E[2^i(P_i-p_X)]
+                      \le 1+4\ell^4 2^{-s}.
+\]
+The same logarithmic estimate gives the second inequality.
+\end{proof}
+
+\subsection{Moments of the information content}
+
+For a single fair input $X_1$ and its output $Y_1$, write
+$S_1=-\log\Pr(X_1\mid Y_1)$, meaning the posterior mass is evaluated
+at the realized bit. Let $V(W)=\Var(S_1)$ be the conditional
+varentropy in bits squared, and put $m=\min(H,1-H)$.
+Uniformly over the channels we have
+\begin{equation}\label{eq:moments}
+ H(1-H)\le V(W),\qquad
+ \E|S_1-H|^k\le C_k\sqrt m\quad(2\le k\le24,\ k\text{ integral}).
+\end{equation}
+For the lower bound define the conditional second moment function
+\[
+ g(p)=p\log^2 p+(1-p)\log^2(1-p)
+\]
+by continuity at zero and one. Its derivative with respect to $h(p)$
+on $0<p<1/2$ is $-\log(p(1-p))-2/\ln2$, decreasing in $p$. As a
+concave function of $h$, it lies above its endpoint chord $g=h$.
+It follows that $V(W)=\E g(p)-H^2\ge H(1-H)$.
+
+For $H\le1/2$ the conditional raw moment
+$p|\log p|^k+(1-p)|\log(1-p)|^k$ is at most $C_k\sqrt{h(p)}$,
+by continuity and the limit of the ratio at zero. Average, apply
+Jensen's inequality and center at $H$. For $H\ge1/2$, the conditional
+absolute moment about one is at most $C_k(1-h(p))$. Indeed near $1/2$
+the numerator is $O(|p-1/2|^k)$ while $1-h(p)$ vanishes quadratically.
+The bound extends by continuity elsewhere. Averaging and centering again
+prove \eqref{eq:moments}.
+
+\subsection{Tails on the scale of the transition}
+
+Let
+\[
+ B_*=1+s+\sqrt\ell\,m^{1/4},\qquad
+ m_i=\min(H_i,1-H_i),\qquad \alpha=1/10 .
+\]
+Expansion of the centered $24$th moment of $S$ yields
+\begin{equation}\label{eq:24}
+ \E|S-\ell H|^{24}\le C\sum_{j=1}^{12}(\ell\sqrt m)^j\le C'B_*^{24}.
+\end{equation}
+Every nonzero term contains at most 12 distinct indices, since each
+must occur at least twice. By independence and \eqref{eq:moments},
+a term with $j$ distinct indices costs at most $C m^{j/2}$.
+
+Fix $r\ge4 B_*$. On the left of $\ell H$ bound $m_i$ by $1-H_i$ and
+take the prefix ending at $\lfloor\ell H-r\rfloor$. On the right bound
+$m_i$ by $H_i$ and take the suffix starting at $\lceil\ell H+r\rceil$.
+Omit empty sides. In both inequalities of \eqref{eq:tails} the rounding
+error and $s$ use at most $r/2$. Hence on either side, over the indices
+$r\le|i-\ell H|<2r$, the sum of $m_i$ is bounded by
+\[
+ \E(|S-\ell H|-r/2)_+ +\ell^{-12}
+      \le C B_*^{24}/r^{23}+\ell^{-12}
+\]
+by \eqref{eq:24}. Concavity on at most $3r$ indices bounds the sum of
+$m_i^\alpha$ on the two sides by
+$C r(B_*/r)^{24\alpha}+C r^{1-\alpha}\ell^{-12\alpha}$.
+Summing over $r=2^j r_0$ up to $\ell$ gives, for $r_0\ge4B_*$,
+\begin{equation}\label{eq:dyadic}
+ \sum_{|i-\ell H|\ge r_0}m_i^\alpha
+ \le C B_*(B_*/r_0)^{24\alpha-1}+C\ell^{1-13\alpha}.
+\end{equation}
+The first geometric sum is controlled by its initial term and the
+second by its final term. Including the center gives
+$\sum_i m_i^\alpha=O(B_*)$.
+
+\subsection{Uniform estimates near the endpoints}
+
+We need the stronger conclusion
+\begin{equation}\label{eq:endpoints}
+ \sum_{i=1}^{\ell}m_i^\alpha=o(\sqrt\ell\,m^\alpha)
+       \quad\text{along every sequence }0<m\to0,\quad\ell\to\infty .
+\end{equation}
+For $m\ge\ell^{-4}$ it follows from the preceding bound, since
+\[
+ \frac{B_*}{\sqrt\ell\,m^\alpha}
+ \le (1+s)\ell^{-1/10}+m^{1/4-\alpha}\longrightarrow 0 .
+\]
+For $0<m<\ell^{-4}$, entropy conservation gives $m_i\le\ell m$.
+Thus any $L$ exceptional indices together cost at most $L(\ell m)^\alpha$,
+which divided by $\sqrt\ell\,m^\alpha$ tends to zero.
+
+If $H=m$, except the first $L$ indices. For $i>L$ the weight bound
+on $C_{i-1}$, \eqref{eq:distance} and $Z\le\sqrt m$ give
+\[
+ H_i\le Z_i\le\sum_{w\ge16}\binom{\ell}{w}m^{w/2}
+            \le2(\ell\sqrt m)^{16}.
+\]
+If $1-H=m$, except the last $L$ indices. For the remaining $i$ use the
+prefix law conditional on $Y$. Its divergence in bits from the uniform
+law on $\F^i$ is at most its chi-squared divergence divided by $\ln2$,
+by $\ln u\le u-1$. By orthogonality of the binary characters the latter
+divergence is the sum of the squares of all nonconstant conditional
+character means. Indeed the characters form an orthonormal basis for
+the uniform measure, and the constant coefficient of the density is one.
+A nonzero character corresponds to a distinct nonzero vector of
+$C_i^\perp$. Its mean is a product of signed posterior biases over
+the support. Thus its mean square after averaging over $Y$ is
+$(\E d^2)^w$ for weight $w$. By \eqref{eq:standard},
+\[
+ 1-H_i\le\sum_{j\le i}(1-H_j)
+ \le\frac1{\ln2}\sum_{w\ge16}\binom{\ell}{w}(2m)^w
+ \le\frac2{\ln2}(2\ell m)^{16}.
+\]
+Both final inequalities use geometric series. Taking powers $\alpha$,
+summing over at most $\ell$ indices and dividing by
+$\sqrt\ell\,m^\alpha$ gives bounds of order
+$\ell^{2.1}m^{0.7}$ and $\ell^{2.1}m^{1.5}$, respectively. Both vanish
+uniformly for $0<m<\ell^{-4}$. This proves \eqref{eq:endpoints}.
+
+\section{The central profile and its variance}\label{sec:central}
+
+The width of the transition in Lemma~\ref{lem:prefix} depends on the
+parent variance $V(W)$. For example, a BEC of entropy $H$ has
+$V=H(1-H)$, whereas a binary symmetric channel of the same interior
+entropy has strictly larger variance by the strict chord inequality
+for $g$ in Section~\ref{sec:flag}. Thus the individual entropies
+$H_i$ alone do not determine the potential at the next level. We will
+show that, in aggregate on the central window, the children have
+variance $H_i(1-H_i)$ up to a negligible error.
+
+\subsection{Conditioning on the realized information content}
+
+Let $J=\min(\ell,\lfloor S\rfloor)$. We use $J$ only in the analysis.
+The decoder has no access to this integer. On an event $J=j$ of positive
+probability let $H_i^{(j)}=H(U_i\mid U_{<i},Y,J=j)$, and put
+$q_i=\Pr(J\ge i)=\Pr(S\ge i)$ for $1\le i\le\ell$.
+
+\begin{lemma}\label{lem:bin}
+For the fixed flag from \eqref{eq:weights}, uniformly over BMS channels,
+\begin{align}
+ \E\left[\sum_{i\le J}(1-H_i^{(J)})+\sum_{i>J}H_i^{(J)}\right]
+     &=O(\log\ell),\label{eq:step}\\
+ \sum_{i=1}^{\ell}|H_i-q_i|&=O(\log\ell).\label{eq:profile}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+Let $\pi_J$ be the conditional mass of the realized bin given $Y$.
+After conditioning on $J$, the posterior mass at the true prefix of
+length $J$ is at most $P_J/\pi_J$. By the chain rule the expected
+prefix deficit in \eqref{eq:step} is therefore at most
+\[
+ \E\log(2^JP_J)+H(J\mid Y).
+\]
+We have $2^Jp_X\le1$. Although the index $J$ is random, nonnegativity
+and \eqref{eq:averaged} give
+\[
+ \E[2^J(P_J-p_X)]
+ \le\sum_{j=0}^{\ell}\E[2^j(P_j-p_X)]\le4(\ell+1)\ell^4.
+\]
+Jensen's inequality and $H(J\mid Y)\le\log(\ell+1)$ prove the required
+prefix estimate.
+
+For $j<\ell$, the realized full-word posterior given $Y,J$ has mass
+$p_X/\pi_J\ge p_X$. Its information content on this bin is below
+$j+1$. Thus the conditional entropy of all of $U$ on the bin is at
+most $j+1$. Subtracting the prefix entropy bounds the suffix entropy
+by one plus the prefix deficit. The overflow bin $j=\ell$ has no
+suffix. This proves \eqref{eq:step}.
+
+The expected distance of $H_i^{(J)}$ from $\ind_{\{i\le J\}}$, summed
+over $i$, equals the left side of \eqref{eq:step}. Forgetting the bin
+increases the individual entropies by nonnegative amounts whose sum is
+\[
+ \sum_i (H_i-\E H_i^{(J)})=I(U;J\mid Y)=H(J\mid Y),
+\]
+because $A$ is invertible and $J$ is determined by $X,Y$.
+The triangle inequality proves \eqref{eq:profile}.
+\end{proof}
+
+\subsection{Varentropy of the children}
+
+\begin{lemma}\label{lem:variance}
+For every fixed $C>0$ and any set $\mathcal D$ of at most $C\sqrt\ell$
+indices,
+\begin{equation}\label{eq:defect}
+ \sum_{i\in\mathcal D}\bigl(V(W_i)-H_i(1-H_i)\bigr)=o(\sqrt\ell)
+\end{equation}
+uniformly over BMS channels.
+\end{lemma}
+
+\begin{proof}
+Write $p_i$ and $p_i'$ for the posterior probabilities of $U_i=1$
+given $(U_{<i},Y)$ and $(U_{<i},Y,J)$, respectively, without folding.
+The conditional mean of $p_i'$ given the coarser observations is $p_i$.
+Since $h''\le-4/\ln2$, strong concavity and continuity at the endpoints
+give
+\[
+ \frac{2}{\ln2}\sum_i \E(p_i-p_i')^2
+ \le\sum_i \E[h(p_i)-h(p_i')]=H(J\mid Y).
+\]
+In addition, \eqref{eq:step} implies
+\[
+ \sum_i\E\min\{h(p_i'),1-h(p_i')\}=O(\log\ell),
+\]
+by using $1-h(p_i')$ on $i\le J$ and $h(p_i')$ on $i>J$.
+
+For each actual synthesized channel,
+\[
+ V(W_i)-H_i(1-H_i)=\E[(g-h)(p_i)] .
+\]
+The continuous nonnegative function $g-h$ vanishes at $0,1/2,1$.
+For any $\delta>0$, compactness gives $\tau>0$ such that
+$(g-h)(p_i)\le\delta$ if $|p_i-p_i'|\le\tau$ and
+$\min\{h(p_i'),1-h(p_i')\}\le\tau$. By the preceding two estimates
+the sum of the exceptional probabilities over all indices is
+$O_\delta(\log\ell)$. Consequently the left side of \eqref{eq:defect}
+is bounded by $\delta C\sqrt\ell+O_\delta(\log\ell)$. Divide by
+$\sqrt\ell$ and then let $\delta\downarrow0$.
+\end{proof}
+
+\subsection{Two Gaussian limits}
+
+Consider any sequence of channels, possibly on different alphabets,
+with $m$ bounded below by a positive constant. Set $\sigma=\sqrt{V(W)}$.
+By \eqref{eq:moments} this is bounded above and bounded away from zero.
+We claim
+\begin{equation}\label{eq:lim}
+ \frac{\sum_i\sqrt{V(W_i)}}{\sigma\sqrt\ell}\longrightarrow G,
+ \qquad
+ \frac{\sum_i m_i^\alpha}{\sigma\sqrt\ell}\longrightarrow G_\alpha,
+ \qquad
+ G_\alpha=\int_{\R}\min\{\Phi(t),1-\Phi(t)\}^{\alpha}\,dt .
+\end{equation}
+The last integral is finite by the Gaussian tail bound.
+
+Fix $M>0$ and take the window
+$\mathcal D_M=\{i:|i-\ell H|\le M\sigma\sqrt\ell\}$. By
+\eqref{eq:profile}, \eqref{eq:defect} and the Lipschitz bound one for
+$x(1-x)$ on $[0,1]$,
+\[
+ \sum_{i\in\mathcal D_M}|V(W_i)-q_i(1-q_i)|=o(\sqrt\ell).
+\]
+Using $|\sqrt u-\sqrt v|\le\sqrt{|u-v|}$ and Cauchy--Schwarz, the
+sum of the absolute differences of the square roots is still
+$o(\sqrt\ell)$. Similarly the cost of replacing $m_i^\alpha$ by
+$\min(q_i,1-q_i)^\alpha$ on this window is bounded by
+\[
+ |\mathcal D_M|^{1-\alpha}
+       \left(\sum_i|H_i-q_i|\right)^\alpha
+   =O_M\bigl(\ell^{(1-\alpha)/2}(\log\ell)^\alpha\bigr)=o(\sqrt\ell).
+\]
+
+The centered third moments in absolute value are uniformly bounded by
+\eqref{eq:moments}. The normal approximation in
+Section~\ref{sec:converse} gives, uniformly in the window,
+\[
+ q_i=1-\Phi\left(\frac{i-\ell H}{\sigma\sqrt\ell}\right)+o(1).
+\]
+The resulting Riemann sums, normalized by $\sigma\sqrt\ell$, converge
+to the two integrals restricted to $[-M,M]$. Finally,
+$\sqrt{V(W_i)}\le C m_i^{1/4}\le C m_i^\alpha$ by
+\eqref{eq:moments}. For sufficiently large fixed $M$ apply
+\eqref{eq:dyadic} with $r_0=M\sigma\sqrt\ell$. Since
+$B_*=O(\sqrt\ell)$, the two omitted normalized tails are bounded by
+$O(M^{1-24\alpha})+o(1)$. Letting $M$ tend to infinity proves
+\eqref{eq:lim}.
+
+\subsection{A uniform contraction}
+
+Choose $\eta>0$ such that $\eta G_\alpha<\eps/2$ and define
+\[
+ F(W)=\sqrt{V(W)}+\eta\min(H,1-H)^\alpha .
+\]
+On every interior sequence just considered, $F(W)\ge\sigma$ and
+\eqref{eq:lim} give
+\[
+ \limsup_{\ell\to\infty}
+ \frac{\sum_{i=1}^{\ell}F(W_i)}{\sqrt\ell\, F(W)}
+       \le G+\eta G_\alpha .
+\]
+Along every sequence with $m\to0$ and $m>0$, the ratio tends to zero
+by \eqref{eq:endpoints}, $F(W)\ge\eta m^\alpha$, and
+$F(W_i)\le(C+\eta)m_i^\alpha$. If the bound $G+\eps$ failed for
+infinitely many orders, the offending entropies would have a convergent
+subsequence in $[0,1]$, contradicting one of these two conclusions.
+The endpoint channels themselves have potential zero and remain at
+their endpoints. Thus the same flag gives
+\begin{equation}\label{eq:contract}
+ TF\le (G+\eps)\ell^{-1/2} F
+\end{equation}
+on all BMS channels for all sufficiently large $\ell$.
+
+The potential is bounded by \eqref{eq:moments}. It is uniformly positive
+on compact interior $Z$ intervals by $Z^2\le H\le Z$, and
+$F\ge\eta I^\alpha$ near $Z=1$. Also
+$D/\ell\le L/\ell=o(\ell^{-1/2})$. Lemma~\ref{lem:upper} therefore gives
+the claimed upper exponent $a_\ell^+$. Combining the bounds and expanding
+at fixed $\eps$ yields
+\[
+ a_\ell^\pm
+  =2+\frac{4\ln(G\pm\eps)}{\ln\ell}
+     +O_\eps\bigl((\ln\ell)^{-2}\bigr).
+\]
+After subtracting two and multiplying by $\ln\ell$, let $\ell\to\infty$
+and then $\eps\downarrow0$. The lower bound holds for every matrix and
+channel, while a common matrix attains the upper bound at each order.
+The same squeeze therefore proves \eqref{eq:minimax}, the pointwise
+claim and both sum-error assertions. This completes the proof of
+Theorem~\ref{thm:large}.
+
+\section{Scope of the results}
+
+The one-dimensional and two-moment inequalities in
+Sections~\ref{sec:one}--\ref{sec:cells} use the integer checks in
+\id{verify.py}. The reductions covering the continua of states and the
+passage to SC error are analytic. The additional routine
+\id{finite\_checks} enumerates all ordered binary bases through
+dimension four. For each erasure mask it counts the rank increment
+of a row by testing whether any representative modulo earlier rows
+vanishes on the erased positions. It tests \eqref{eq:majorization} at
+erasure probability $1/2$, individual vector incidences and aggregate
+ordered-pair counts. These diagnostics play no part in the proof for
+unrestricted orders. In particular the fixed-pair probabilities follow
+from invariance, and \eqref{eq:contract} follows from the analytic
+estimates above.
+
+The bounds leave open whether all nontrivial BMS channels have the
+same exponent for the \Ar{} transform. They also leave open the block
+converse at arbitrary fixed targets. The large-order argument gives
+neither an efficient search for a suitable matrix nor an explicit
+order threshold for a prescribed slack. The expansion concerns a
+repeated ordered kernel and ordinary SC. It makes no assertion about
+varying the kernel within the tree or using list decoding.
+
+\section*{Author contributions and use of AI}
+Qian Peng and Peiwei Wu conceived the research program, shaped the theoretical framework and proof strategy, reviewed and revised the manuscript, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, verification scripting, and manuscript drafting.
+
+\begin{thebibliography}{99}
+
+\bibitem{Arikan}
+E.~Ar{\i}kan,
+\emph{Channel polarization: A method for constructing capacity-achieving codes for symmetric binary-input memoryless channels},
+IEEE Trans. Inform. Theory \textbf{55} (2009), no.~7, 3051--3073,
+\doi{10.1109/TIT.2009.2021379}.
+
+\bibitem{FHMV}
+A.~Fazeli, H.~Hassani, M.~Mondelli, and A.~Vardy,
+\emph{Binary linear codes with optimal scaling: Polar codes with large kernels},
+IEEE Trans. Inform. Theory \textbf{67} (2021), no.~9, 5693--5710,
+\doi{10.1109/TIT.2020.3038806}.
+
+\bibitem{GRY}
+V.~Guruswami, A.~Riazanov, and M.~Ye,
+\emph{Ar{\i}kan meets Shannon: Polar codes with near-optimal convergence to channel capacity},
+IEEE Trans. Inform. Theory \textbf{68} (2022), no.~5, 2877--2919,
+\doi{10.1109/TIT.2022.3146786}.
+
+\bibitem{GX}
+V.~Guruswami and P.~Xia,
+\emph{Polar codes: Speed of polarization and polynomial gap to capacity},
+IEEE Trans. Inform. Theory \textbf{61} (2015), no.~1, 3--16,
+\doi{10.1109/TIT.2014.2371819}.
+
+\bibitem{HAU}
+S.~H.~Hassani, K.~Alishahi, and R.~L.~Urbanke,
+\emph{Finite-length scaling for polar codes},
+IEEE Trans. Inform. Theory \textbf{60} (2014), no.~10, 5875--5898,
+\doi{10.1109/TIT.2014.2341919}.
+
+\bibitem{KSU}
+S.~B.~Korada, E.~\c{S}a\c{s}o\u{g}lu, and R.~Urbanke,
+\emph{Polar codes: Characterization of exponent, bounds, and constructions},
+IEEE Trans. Inform. Theory \textbf{56} (2010), no.~12, 6253--6264,
+\doi{10.1109/TIT.2010.2080990}.
+
+\bibitem{Mergen}
+G.~Mergen,
+\emph{Fixed-kernel binary polar codes approaching scaling exponent two on the BSC},
+preprint, December 6, 2026,
+\url{https://www.gokhanmergen.com/agentic-information-theory/papers/polar-fixed-kernel-scaling.pdf}.
+
+\bibitem{MHU}
+M.~Mondelli, S.~H.~Hassani, and R.~L.~Urbanke,
+\emph{Unified scaling of polar codes: Error exponent, scaling exponent, moderate deviations, and error floors},
+IEEE Trans. Inform. Theory \textbf{62} (2016), no.~12, 6698--6712,
+\doi{10.1109/TIT.2016.2616117}.
+
+\bibitem{Stationary}
+\emph{Stationary branch entropy and fixed-error scaling for the binary polar kernel},
+online manuscript,
+\url{https://github.com/Dugongue/MathProofs/blob/main/AtlasRows/Polar.md}.
+
+\bibitem{WD}
+H.-P.~Wang and I.~M.~Duursma,
+\emph{Polar codes' simplicity, random codes' durability},
+IEEE Trans. Inform. Theory \textbf{67} (2021), no.~3, 1478--1508,
+\doi{10.1109/TIT.2020.3041570}.
+
+\bibitem{WG}
+H.-P.~Wang and V.~Guruswami,
+\emph{How many matrices should I prepare to polarize channels optimally fast?},
+in \emph{Proc. IEEE Int. Symp. Inform. Theory (ISIT)}, 2023, pp.~1556--1561,
+\doi{10.1109/ISIT54713.2023.10206989}.
+
+\bibitem{WLVG}
+H.-P.~Wang, T.-C.~Lin, A.~Vardy, and R.~Gabrys,
+\emph{Sub-$4.7$ scaling exponent of polar codes},
+IEEE Trans. Inform. Theory \textbf{69} (2023), no.~7, 4235--4254,
+\doi{10.1109/TIT.2023.3253074}.
+
+\bibitem{WZ}
+A.~D.~Wyner and J.~Ziv,
+\emph{A theorem on the entropy of certain binary sequences and applications---Part~I},
+IEEE Trans. Inform. Theory \textbf{19} (1973), no.~6, 769--772,
+\doi{10.1109/TIT.1973.1055107}.
+
+\end{thebibliography}
+
+\end{document}

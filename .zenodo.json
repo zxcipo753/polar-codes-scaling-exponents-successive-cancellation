@@ -1,0 +1,28 @@
+{
+  "title": "Scaling Exponents of Binary Polar Codes under Successive Cancellation",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "publication_date": "2026-12-28",
+  "version": "1.0.0",
+  "creators": [
+    {
+      "name": "Peng, Qian",
+      "orcid": "0009-0009-2486-2485",
+      "affiliations": []
+    },
+    {
+      "name": "Wu, Peiwei",
+      "orcid": "0009-0008-3096-1669",
+      "affiliations": []
+    }
+  ],
+  "description": "<p>We study how fast the rate of a polar code approaches capacity when the same ordered binary kernel is used at every node under ordinary successive cancellation (SC) decoding. Let &mu;<sub>0</sub> denote the limit of the fixed-block-error scaling exponents as the target error probability decreases to zero. For Arıkan's 2&times;2 transform on every nontrivial binary-input memoryless output-symmetric (BMS) channel we prove 3.62674 &lt; &mu;<sub>0</sub> &lt; 4.24, and on the binary erasure channel we obtain 3.62674 &lt; &mu;<sub>0</sub> &lt; 3.62675, using integer certificates for an entropy comparison and a two-moment posterior potential.</p><p>For repeated kernels of order l, we establish the exact second-order minimax worst-channel scaling expansion 2 + 4 ln(G)/ln(l) + o(1/ln l), where G = &int; sqrt(&Phi;(t)(1-&Phi;(t))) dt and &Phi; is the standard normal distribution function. The converse follows from a binomial majorization of child entropies, while achievability holds via a single channel-independent flag of binary subspaces.</p>",
+  "keywords": [
+    "polar codes",
+    "scaling exponent",
+    "channel polarization",
+    "successive cancellation",
+    "BMS channels",
+    "large binary kernels"
+  ]
+}

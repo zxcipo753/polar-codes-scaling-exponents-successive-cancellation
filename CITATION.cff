@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 type: software
-title: "Exact verification scripts for Scaling Exponents of Binary Polar Codes under Successive Cancellation"
+title: "Exact verification script for Scaling Exponents of Binary Polar Codes under Successive Cancellation"
 message: "Please cite the accompanying preprint using the preferred citation below."
 authors:
   - family-names: Peng
@@ -11,7 +11,7 @@ authors:
     given-names: Peiwei
     orcid: "https://orcid.org/0009-0008-3096-1669"
 repository-code: "https://github.com/zxcipo753/polar-codes-scaling-exponents-successive-cancellation"
-version: "1.0.0"
+version: "1.0.1"
 date-released: "2026-12-28"
 preferred-citation:
   type: unpublished
@@ -28,4 +28,5 @@ preferred-citation:
   month: 12
   version: "1.0.0"
   date-released: "2026-12-28"
+  doi: "10.5281/zenodo.25698134"
   url: "https://github.com/zxcipo753/polar-codes-scaling-exponents-successive-cancellation"

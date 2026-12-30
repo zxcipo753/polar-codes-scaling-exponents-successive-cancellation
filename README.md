@@ -1,26 +1,41 @@
 # Scaling Exponents of Binary Polar Codes under Successive Cancellation
 
-Authors: Qian Peng, Peiwei Wu
+Qian Peng and Peiwei Wu
 
-Corresponding author: Qian Peng (`qianpeng@student.unimelb.edu.au`)
+Correspondence goes to Qian Peng ([qianpeng@student.unimelb.edu.au](mailto:qianpeng@student.unimelb.edu.au)).
 
-## Overview
+First released December 28, 2026 · [Archived release](https://doi.org/10.5281/zenodo.25698135) · [All releases](https://doi.org/10.5281/zenodo.25698134)
 
-This repository contains the manuscript (`main.tex`, `main.pdf`) and exact integer verification script (`verify.py`) establishing two results on the finite-length scaling exponent $\mu_0$ of fixed-kernel binary polar codes under ordinary successive cancellation (SC) decoding across all nontrivial binary-input memoryless output-symmetric (BMS) channels:
+**The revised text is in [main.tex](main.tex).** The enclosed [PDF](main.pdf) is the original release. It predates the stronger bounds below. The original verifier is available with the archived release.
 
-1. **Arıkan's $2 \times 2$ kernel**: $3.62674 < d_2(0.82603241) \le \mu_0(A, W) \le d_2(0.84918) < 4.24$ uniformly for every nontrivial BMS channel $W$, and $3.62674 < \mu_0(A, \mathrm{BEC}) < 3.62675$ on the binary erasure channel, certified via exact integer bounds for an entropy comparison and a two-moment posterior potential.
-2. **Large binary kernels of order $\ell$**: Exact second-order minimax scaling expansion
-   $$\inf_{A \in \mathrm{GL}_\ell(\mathbb{F}_2)} \sup_{W \in \mathcal{W}} \mu_0(A, W) = 2 + \frac{4 \ln G}{\ln \ell} + o\!\left(\frac{1}{\ln \ell}\right),$$
-   where $G = \int_{\mathbb{R}} \sqrt{\Phi(t)(1 - \Phi(t))}\,dt$, proved via binomial majorization for the converse and a single channel-independent flag of binary subspaces for achievability.
+## Results in the revised source
 
-## Files
+Fix an invertible ordered binary matrix of order $\ell$ and repeat it at every node. At depth $n$ put $N=\ell^n$. For an error target $0<e<1$, $\mu_e$ is the infimum of $u>0$ for which the optimized rate gap is eventually $O(N^{-1/u})$ under ordinary successive cancellation. The channel is binary-input, memoryless and output-symmetric with capacity strictly between zero and one. Information sets may depend on the channel.
 
-- `main.tex`, `main.pdf`: Full manuscript.
-- `verify.py`: Standalone exact integer verification script for the one-dimensional entropy bounds, the two-moment 4096-row BMS contraction certificate, and dimension-$\le 4$ binary flag diagnostics.
-- `CITATION.cff`, `SHA256SUMS.txt`: Citation metadata and file checksums.
+* For Arıkan’s transform, $3.62674275<\mu_e<4.23947$ on every such channel. On the binary erasure channel, $3.62674275<\mu_e<3.62674322$.
+* With depth tending to infinity first, the minimax exponent for order $\ell$ satisfies
 
-## Running Verification
+$$
+\inf_A \sup_W \mu_e(A,W)
+= \frac{\ln\ell}{\frac12\ln\ell-\ln G} + O(\ell^{-1/4}\sqrt{\ln\ell}),
+\qquad G=\int_{\mathbb R}\sqrt{\Phi(t)(1-\Phi(t))}\,dt .
+$$
+
+Here $\Phi$ is the standard normal distribution function. One matrix per order works for all channels. The first correction to two is $4\ln G/\ln\ell$. The same estimates apply at each fixed channel, in the limit $e\downarrow0$, and with a bound on the sum of genie-aided bit errors.
+
+## What changed since the first release
+
+The original source gives the block-error converse for sufficiently small targets. The revision covers every fixed target via a self-contained use of the observation-hiding argument of [Eriksson](https://airr.science/papers/ARR-2026-5MGBFNVDP88DF9XY/versions/v1/). A finer one-dimensional mesh and tighter comparisons on the same two-moment table improve the binary bounds. A quantitative estimate for the sum of the child varentropy excesses gives the large-order remainder above. The Gaussian integral also occurs in [Pfister and Urbanke](https://doi.org/10.1109/TIT.2019.2915595) for large-alphabet erasure channels.
+
+## Reproduction
+
+Run from this directory with Python 3.8 or later and the standard library. Keep assertions enabled.
 
 ```bash
+shasum -a 256 -c SHA256SUMS.txt
 OMP_NUM_THREADS=1 python3 -IB -W error verify.py
 ```
+
+The proof of the binary bounds uses `entropy_and_erasure_checks` and `arikan_upper`, including the compressed integer table in [verify.py](verify.py). The routine `scalar_obstruction` proves a limitation of one-step potentials depending only on the Bhattacharyya parameter. Two exact binary symmetric channel examples in `fixed_height_tests` limit the improvement possible with the same heights. The enumeration in `finite_checks` is a diagnostic for dimensions through four. The large-kernel theorem has an analytic proof.
+
+The source includes the bibliography and requires no external figures or certificate downloads. The checksums cover the other six files, including the first-release PDF and the hidden Zenodo metadata.

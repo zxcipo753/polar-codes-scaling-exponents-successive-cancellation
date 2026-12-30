@@ -11,7 +11,7 @@ N, M, K = 4096, 512, 17
 T = 2048
 Q = pow(10, 12)
 P = pow(10, 15)
-LAMBDA = 84918 * (Q // 100000)
+LAMBDA = 84916749 * (Q // 100000000)
 
 
 def unpack():
@@ -55,6 +55,37 @@ def lower_L():
     return out
 
 
+def fixed_height_tests(h):
+    # Two constant-overlap channels. Enclose the parity overlap at
+    # precision 10^-18 and compare positive fourth powers exactly.
+    from fractions import Fraction as F
+    from math import floor
+    scale = 10**18
+    for x, heights, lower_plus, lower_minus in (
+        (F(4131, 8192), (10903027, 9488677, 11791253), 812818, 915908),
+        (F(4095, 4096), (13819715, 13928644, 13819715), 1681330, 3284),
+    ):
+        square = x*x*(2-x*x)
+        root = isqrt(floor(scale*scale*square))
+        lo, hi = F(root, scale), F(root+1, scale)
+        assert 0 < lo <= hi < 1 and int(N*lo) == int(N*hi)
+        parent, plus, minus = heights
+        assert h[int(N*x)][M-1] == parent
+        assert h[int(N*x*x)][int(M/(2-x*x))] == plus
+        assert h[int(N*lo)][M-1] == minus
+        r = x*(1+x)
+        s0, s1 = lo*(1-hi)/(x*(1-x)), hi*(1-lo)/(x*(1-x))
+        assert r**3 > F(lower_plus, 10**6)**4
+        assert s0**3 > F(lower_minus, 10**6)**4
+        assert lower_plus*plus+lower_minus*minus > 2*848930*parent
+        if x < F(3, 4):
+            assert r < 1 and s1 < 1
+        else:
+            assert r > F(19, 10) and F(1, 4096) < s0 <= s1 < F(1, 1024)
+            assert plus >= minus
+    assert 2**125 * 84893**529 > 100000**529
+
+
 def arikan_upper():
     n,m,k = N,M,K
     nm = n*m
@@ -64,6 +95,7 @@ def arikan_upper():
     f = 4*pow(n, 4)*pow(P, 2)
     tab = lower_L()
     h = unpack()
+    fixed_height_tests(h)
     # Sparse range maxima on columns, transposed for successive row queries.
     levels = [list(zip(*h))]
     for l in range(1, m.bit_length()):
@@ -131,17 +163,18 @@ def arikan_upper():
                 r,A,B,X = s,S,R,Y
         if (a+1)%512==0:
             print('  certified rows',a+1,'of',n,flush=True)
-    assert pow(84918, 106) * pow(2, 25) < pow(100000, 106)
-    print('Arikan upper OK, lambda = 0.84918, mu < 4.24')
+    assert pow(84916749, 1912) * pow(2, 451) < pow(100000000, 1912)
+    assert 1912 * 100000 < 423947 * 451
+    print('Arikan upper OK, lambda = 0.84916749, mu < 4.23947')
 
 
 def entropy_and_erasure_checks():
     # Coordinates in units of 1/D. The mesh widths and D are powers of two.
-    n,depth = 2048,68
+    n,depth = 8192,68
     D = n << depth
     x = [0]+[i << j for j in range(depth-1) for i in range(n,2*n)]+[D//2]
     size = len(x)-1
-    lam,den = 82603241,100000000
+    lam,den = 826032523,1000000000
     # Generate a witness. Rounding here has no logical role.
     def interpolator(y):
         i = min(size-1,bisect_right(x,y//D)-1)
@@ -196,12 +229,13 @@ def entropy_and_erasure_checks():
             lhs=den*(line(y,z,p,d)+line(v,w,p,d))
             rhs=2*lam*scale*D*((d-p)*f[i]+p*f[i+1])
             assert lhs>=rhs, (i,p,d,(rhs-lhs)*pow(10, 9)//rhs)
-    assert pow(lam, 181337) * pow(2, 50000) > pow(den, 181337)
-    print('Arikan lower OK, lambda = 0.82603241, mu > 3.62674',flush=True)
+    assert pow(lam, 179230) * pow(2, 49419) > pow(den, 179230)
+    assert 179230 * 100000000 > 362674275 * 49419
+    print('Arikan lower OK, lambda = 0.826032523, mu > 3.62674275',flush=True)
     # BEC upper: the same mesh with a power law below x[1].
-    U=82603280
-    assert den == pow(10, 8) and depth%2==0
-    # On the tail, bound f(2t) by (2U/den - 10^-8) f(t).
+    U=826032543
+    assert den == pow(10, 9) and depth%2==0
+    # On the tail, bound f(2t) by (2U/den - 10^-9) f(t).
     delta=x[1]
     assert 2*pow(den, 2) <= pow(2*U-1, 2)
     assert (1 << (depth//2))>=den
@@ -229,8 +263,9 @@ def entropy_and_erasure_checks():
             lhs=den*(4*(sym(y*d+(z-y)*p,D*d)+sym(v*d+(w-v)*p,D*d))+(curv+tail)*d)
             rhs=8*U*D*D*((d-p)*f[i]+p*f[i+1])
             assert lhs<=rhs, (i,p,d,(lhs-rhs)*pow(10, 9)//rhs)
-    assert pow(U, 14507)*pow(2, 4000) < pow(den, 14507)
-    print('BEC upper OK, lambda = 0.82603280, mu < 3.62675',flush=True)
+    assert pow(U, 138353)*pow(2, 38148) < pow(den, 138353)
+    assert 138353 * 100000000 < 362674322 * 38148
+    print('BEC upper OK, lambda = 0.826032543, mu < 3.62674322',flush=True)
 
 
 def scalar_obstruction():
@@ -248,9 +283,10 @@ def scalar_obstruction():
     assert min(f[3:-3])>0
     for i,(a,b,c,d) in enumerate(boxes,3):
         assert 0<=a<=b<n and 0<=c<=d<n
-        assert 100000*(min(f[a:b+1])+min(f[c:d+1])) >= 2*86263*f[i]
-    assert pow(86263, 469) * pow(2, 100) > pow(100000, 469)
-    print('Scalar one-step obstruction OK, method bound > 4.69',flush=True)
+        assert 100000000*(min(f[a:b+1])+min(f[c:d+1])) >= 2*86264028*f[i]
+    assert pow(86264028, 2111) * pow(2, 450) > pow(100000000, 2111)
+    assert 2111 * 100000 > 469111 * 450
+    print('Scalar one-step obstruction OK, method bound > 4.69111',flush=True)
 
 
 def finite_checks():
